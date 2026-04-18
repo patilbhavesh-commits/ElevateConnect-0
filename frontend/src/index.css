@@ -1,3 +1,565 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ============================================================
+   LIGHT MODE — Soft lavender/peach professional palette
+   Inspired by warm gradient aesthetic
+   NOTE: Dark mode is default and is NOT affected by any of this
+   ============================================================ */
+
+/* === ROOT BACKGROUND === */
+.light-mode {
+    background: linear-gradient(145deg, #ede7f6 0%, #f3e5f5 30%, #fce4ec 60%, #fff3e0 100%) !important;
+}
+
+.light-mode .min-h-screen {
+    background: linear-gradient(145deg, #ede7f6 0%, #f3e5f5 30%, #fce4ec 60%, #fff3e0 100%) !important;
+}
+
+/* Every element using dark bg */
+.light-mode [class*="bg-[#0a0a0f]"],
+.light-mode [class*="bg-[#0a0a0e]"],
+.light-mode [class*="bg-[#0a0a1a]"],
+.light-mode [class*="bg-[#12121a]"],
+.light-mode [class*="bg-[#0a0a0f]/80"] {
+    background-color: transparent !important;
+}
+
+/* Main areas */
+.light-mode main {
+    background-color: transparent !important;
+}
+
+/* ========================
+   SIDEBAR
+   ======================== */
+.light-mode aside {
+    background: linear-gradient(180deg, #f3e8ff 0%, #fce7f3 50%, #fff1e6 100%) !important;
+    border-color: rgba(168, 132, 210, 0.2) !important;
+    box-shadow: 2px 0 24px rgba(168, 132, 210, 0.1) !important;
+}
+
+/* Sidebar logo box */
+.light-mode aside > div:first-child {
+    background-color: #ffffff !important;
+    border-color: rgba(168, 132, 210, 0.2) !important;
+}
+
+/* Sidebar inactive icons */
+.light-mode aside .text-white\/30,
+.light-mode aside .text-white\/20 {
+    color: #8b7ab8 !important;
+}
+
+/* Sidebar active bar */
+.light-mode aside .bg-white.rounded-r-full {
+    background-color: #7c3aed !important;
+}
+
+/* ========================
+   HEADER / NAVBAR
+   ======================== */
+.light-mode header {
+    background: rgba(255, 255, 255, 0.7) !important;
+    border-color: rgba(168, 132, 210, 0.15) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+}
+
+.light-mode nav {
+    background: rgba(255, 255, 255, 0.8) !important;
+    border-color: rgba(168, 132, 210, 0.15) !important;
+}
+
+.light-mode nav a {
+    color: #5b4a7a !important;
+}
+
+.light-mode nav a:hover {
+    color: #7c3aed !important;
+}
+
+/* ========================
+   TEXT COLORS — All readable
+   ======================== */
+/* Make white text dark in light mode, BUT NOT inside gradient buttons */
+.light-mode .text-white:not(.from-purple-600):not(.from-purple-500) {
+    color: #2d1b4e !important;
+}
+
+/* The !text-white Tailwind important class must stay white */
+.light-mode .\!text-white {
+    color: #ffffff !important;
+}
+
+/* Override: Keep white text inside any gradient button/tab */
+.light-mode .from-purple-600.text-white,
+.light-mode .from-purple-500.text-white {
+    color: #ffffff !important;
+}
+
+/* Force white text on the SIGN IN submit button specifically */
+.light-mode button[type="submit"].from-purple-600,
+.light-mode form button.from-purple-600 {
+    color: #ffffff !important;
+}
+
+.light-mode .text-white\/90 {
+    color: #2d1b4e !important;
+}
+
+.light-mode .text-white\/80 {
+    color: #3d2b5e !important;
+}
+
+.light-mode .text-white\/70 {
+    color: #4a3770 !important;
+}
+
+.light-mode .text-white\/60 {
+    color: #6b5b8a !important;
+}
+
+.light-mode .text-white\/50 {
+    color: #7a6b9a !important;
+}
+
+.light-mode .text-white\/40 {
+    color: #8b7daa !important;
+}
+
+.light-mode .text-white\/30 {
+    color: #9d90b8 !important;
+}
+
+.light-mode .text-white\/20 {
+    color: #b5a8cc !important;
+}
+
+/* ========================
+   GRADIENT TEXT — fix white gradients for light mode
+   ======================== */
+.light-mode .bg-clip-text.text-transparent {
+    -webkit-text-fill-color: transparent !important;
+}
+
+/* White gradient text becomes dark purple in light mode */
+.light-mode h1.bg-clip-text[class*="from-white"] {
+    background-image: linear-gradient(to right, #2d1b4e, #6b5b8a) !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+    -webkit-background-clip: text !important;
+}
+
+/* Fix ALL gradient text using from-white (to-white, to-white/40, to-white/60, to-white/70) */
+.light-mode [class*="from-white"][class*="to-white"].bg-clip-text,
+.light-mode [class*="from-white"].bg-clip-text.text-transparent,
+.light-mode .bg-clip-text.text-transparent[class*="from-white"] {
+    background-image: linear-gradient(to right, #2d1b4e, #6b5b8a) !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+    -webkit-background-clip: text !important;
+}
+
+/* ========================
+   CARDS & CONTAINERS
+   ======================== */
+.light-mode [class*="bg-white/5"],
+.light-mode [class*="bg-white/3"],
+.light-mode [class*="bg-white/8"],
+.light-mode [class*="bg-white/10"] {
+    background-color: rgba(255, 255, 255, 0.75) !important;
+    box-shadow: 0 2px 12px rgba(139, 92, 246, 0.06), 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+    backdrop-filter: blur(10px) !important;
+}
+
+/* Cards with rounded corners + border */
+.light-mode .rounded-3xl[class*="border"],
+.light-mode .rounded-2xl[class*="border"] {
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    border-color: rgba(168, 132, 210, 0.15) !important;
+    box-shadow: 0 2px 16px rgba(139, 92, 246, 0.06) !important;
+}
+
+.light-mode .rounded-\[32px\][class*="border"] {
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    border-color: rgba(168, 132, 210, 0.15) !important;
+}
+
+/* ========================
+   BORDERS
+   ======================== */
+.light-mode [class*="border-white/10"],
+.light-mode [class*="border-white/5"],
+.light-mode [class*="border-white/20"],
+.light-mode [class*="border-white/30"] {
+    border-color: rgba(168, 132, 210, 0.15) !important;
+}
+
+/* ========================
+   BACKDROP BLUR elements
+   ======================== */
+.light-mode [class*="backdrop-blur"] {
+    background-color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* ========================
+   INPUT FIELDS
+   ======================== */
+.light-mode input,
+.light-mode textarea,
+.light-mode select {
+    background-color: rgba(243, 232, 255, 0.4) !important;
+    border-color: rgba(168, 132, 210, 0.25) !important;
+    color: #2d1b4e !important;
+}
+
+.light-mode input::placeholder,
+.light-mode textarea::placeholder {
+    color: #9d90b8 !important;
+}
+
+.light-mode input:focus,
+.light-mode textarea:focus,
+.light-mode select:focus {
+    border-color: #8b5cf6 !important;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15) !important;
+    background-color: #ffffff !important;
+}
+
+/* ========================
+   LABELS (EMAIL ADDRESS, PASSWORD etc)
+   ======================== */
+.light-mode label {
+    color: #5b4a7a !important;
+}
+
+/* ========================
+   COLORED TEXT — keep vibrant
+   ======================== */
+.light-mode .text-red-400,
+.light-mode .text-red-500 {
+    color: #dc2626 !important;
+}
+
+.light-mode .text-green-400,
+.light-mode .text-green-500 {
+    color: #059669 !important;
+}
+
+.light-mode .text-purple-400,
+.light-mode .text-purple-500 {
+    color: #7c3aed !important;
+}
+
+.light-mode .text-blue-400,
+.light-mode .text-blue-500 {
+    color: #2563eb !important;
+}
+
+.light-mode .text-yellow-400,
+.light-mode .text-yellow-500 {
+    color: #d97706 !important;
+}
+
+.light-mode .text-orange-400,
+.light-mode .text-orange-500 {
+    color: #ea580c !important;
+}
+
+.light-mode .text-pink-400,
+.light-mode .text-pink-500 {
+    color: #db2777 !important;
+}
+
+.light-mode .text-cyan-400 {
+    color: #0891b2 !important;
+}
+
+.light-mode .text-indigo-400 {
+    color: #4f46e5 !important;
+}
+
+/* ========================
+   COLORED BACKGROUNDS — softer in light
+   ======================== */
+.light-mode [class*="bg-purple-500/10"],
+.light-mode [class*="bg-purple-500/20"] {
+    background-color: rgba(139, 92, 246, 0.08) !important;
+}
+
+.light-mode [class*="bg-blue-500/10"],
+.light-mode [class*="bg-blue-500/20"] {
+    background-color: rgba(59, 130, 246, 0.08) !important;
+}
+
+.light-mode [class*="bg-green-500/10"],
+.light-mode [class*="bg-green-500/5"],
+.light-mode [class*="bg-green-500/20"] {
+    background-color: rgba(16, 185, 129, 0.08) !important;
+}
+
+.light-mode [class*="bg-red-500/10"],
+.light-mode [class*="bg-red-500/5"],
+.light-mode [class*="bg-red-500/20"] {
+    background-color: rgba(239, 68, 68, 0.06) !important;
+}
+
+.light-mode [class*="bg-yellow-500/10"],
+.light-mode [class*="bg-yellow-500/20"] {
+    background-color: rgba(245, 158, 11, 0.08) !important;
+}
+
+.light-mode [class*="bg-orange-500/10"],
+.light-mode [class*="bg-orange-500/20"] {
+    background-color: rgba(249, 115, 22, 0.08) !important;
+}
+
+/* ========================
+   GRADIENT BUTTONS — keep white text
+   ======================== */
+.light-mode button[class*="bg-gradient"],
+.light-mode a[class*="bg-gradient"] {
+    color: #ffffff !important;
+}
+
+.light-mode button[class*="bg-gradient"] span,
+.light-mode button[class*="bg-gradient"] svg,
+.light-mode a[class*="bg-gradient"] span,
+.light-mode a[class*="bg-gradient"] svg {
+    color: #ffffff !important;
+}
+
+/* ========================
+   DASHBOARD HERO BANNER
+   ======================== */
+.light-mode [class*="bg-gradient-to-br"][class*="from-[#0f0f1a]"],
+.light-mode [class*="bg-gradient-to-br"][class*="from-[#12121a]"],
+.light-mode [class*="bg-gradient-to-br"][class*="from-[#1a1a2e]"],
+.light-mode [class*="bg-gradient-to-r"][class*="from-[#0f0f1a]"],
+.light-mode [class*="bg-gradient-to-r"][class*="from-[#1a1a2e]"] {
+    background: linear-gradient(135deg, #e8d5f5 0%, #f5d5e0 50%, #fde8d0 100%) !important;
+}
+
+/* Text inside these banners should be dark */
+.light-mode [class*="bg-gradient-to-br"][class*="from-[#0f0f1a]"] .text-white,
+.light-mode [class*="bg-gradient-to-br"][class*="from-[#12121a]"] .text-white,
+.light-mode [class*="bg-gradient-to-br"][class*="from-[#1a1a2e]"] .text-white {
+    color: #2d1b4e !important;
+}
+
+.light-mode [class*="bg-gradient-to-br"][class*="from-[#1a1a2e]"] .text-white\/40 {
+    color: #6b5b8a !important;
+}
+
+/* But keep gradient text transparent */
+.light-mode [class*="bg-gradient-to-br"][class*="from-[#0f0f1a]"] .bg-clip-text,
+.light-mode [class*="bg-gradient-to-br"][class*="from-[#12121a]"] .bg-clip-text,
+.light-mode [class*="bg-gradient-to-br"][class*="from-[#1a1a2e]"] .bg-clip-text {
+    -webkit-text-fill-color: transparent !important;
+}
+
+/* Also transform dark background cards inside this hero */
+.light-mode [class*="from-[#1a1a2e]"] [class*="bg-gradient-to-br"][class*="from-[#1a1a2e]"],
+.light-mode [class*="bg-[#1a1a2e]"],
+.light-mode [class*="bg-[#1a1a24]"] {
+    background-color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* Company initial letter backgrounds inside hero */
+.light-mode [class*="from-[#1a1a2e]"] [class*="from-[#1a1a2e]"].flex {
+    background: linear-gradient(135deg, #d4c5f0, #c7b8ea) !important;
+}
+
+/* ========================
+   AUTH PAGE FORM
+   ======================== */
+.light-mode form {
+    background-color: rgba(255, 255, 255, 0.85) !important;
+}
+
+/* ========================
+   TABLE
+   ======================== */
+.light-mode table {
+    color: #2d1b4e !important;
+}
+
+.light-mode th {
+    color: #5b4a7a !important;
+    border-color: rgba(168, 132, 210, 0.15) !important;
+}
+
+.light-mode td {
+    border-color: rgba(168, 132, 210, 0.08) !important;
+}
+
+/* ========================
+   FOOTER
+   ======================== */
+.light-mode footer {
+    background: rgba(255, 255, 255, 0.7) !important;
+    border-color: rgba(168, 132, 210, 0.15) !important;
+}
+
+.light-mode footer * {
+    color: #5b4a7a !important;
+}
+
+/* ========================
+   TOOLTIP on sidebar
+   ======================== */
+.light-mode [class*="bg-white/10"][class*="backdrop-blur"] {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    border-color: rgba(168, 132, 210, 0.2) !important;
+    box-shadow: 0 4px 16px rgba(139, 92, 246, 0.1) !important;
+}
+
+.light-mode [class*="bg-white/10"][class*="backdrop-blur"] * {
+    color: #2d1b4e !important;
+}
+
+/* ========================
+   STAT LABELS (APPLIED, INTERVIEWS, etc)
+   ======================== */
+.light-mode [class*="uppercase"][class*="tracking"] {
+    color: #6b5b8a !important;
+}
+
+/* ========================
+   SHADOWS — softer in light
+   ======================== */
+.light-mode [class*="shadow-xl"],
+.light-mode [class*="shadow-lg"],
+.light-mode [class*="shadow-2xl"] {
+    box-shadow: 0 4px 24px rgba(139, 92, 246, 0.08) !important;
+}
+
+/* ========================
+   BACKGROUND GRADIENT ANIMATION
+   ======================== */
+.light-mode .fixed[class*="pointer-events-none"] {
+    opacity: 0.08 !important;
+}
+
+/* ========================
+   SCROLLBAR — light theme
+   ======================== */
+.light-mode ::-webkit-scrollbar {
+    width: 6px;
+}
+
+.light-mode ::-webkit-scrollbar-track {
+    background: rgba(243, 232, 255, 0.5);
+}
+
+.light-mode ::-webkit-scrollbar-thumb {
+    background: rgba(168, 132, 210, 0.3);
+    border-radius: 3px;
+}
+
+.light-mode ::-webkit-scrollbar-thumb:hover {
+    background: rgba(139, 92, 246, 0.4);
+}
+
+/* ========================
+   NOTIFICATION BADGE (keep red)
+   ======================== */
+.light-mode .bg-red-500 {
+    background-color: #ef4444 !important;
+    color: #ffffff !important;
+}
+
+/* ========================
+   ACTIVE SIDEBAR — keep gradient, white icon
+   ======================== */
+.light-mode aside [class*="bg-gradient-to-br"][class*="from-[#8b5cf6]"] {
+    /* Keep purple gradient */
+}
+
+.light-mode aside [class*="bg-gradient-to-br"][class*="from-[#8b5cf6]"] svg {
+    color: #ffffff !important;
+}
+
+/* ========================
+   PLATFORM BADGES (Udemy/Coursera/NPTEL)
+   ======================== */
+.light-mode [class*="text-purple-400"][class*="border"] {
+    color: #7c3aed !important;
+}
+
+.light-mode [class*="text-blue-400"][class*="border"] {
+    color: #2563eb !important;
+}
+
+.light-mode [class*="text-green-400"][class*="border"] {
+    color: #059669 !important;
+}
+
+/* ========================
+   ALUMNI DASHBOARD HERO
+   ======================== */
+.light-mode [class*="bg-gradient-to-r"][class*="from-[#6366f1]"] {
+    background: linear-gradient(135deg, #c4b5fd, #f0abfc, #fecdd3) !important;
+}
+
+.light-mode [class*="bg-gradient-to-r"][class*="from-[#6366f1]"] * {
+    color: #2d1b4e !important;
+}
+
+/* ========================
+   HR DASHBOARD — keep status colors
+   ======================== */
+.light-mode .bg-green-500,
+.light-mode [class*="bg-green-500"][class*="rounded-full"] {
+    color: #ffffff !important;
+}
+
+/* ========================
+   DARK MODE SCROLLBAR
+   ======================== */
+.dark-mode ::-webkit-scrollbar {
+    width: 6px;
+}
+
+.dark-mode ::-webkit-scrollbar-track {
+    background: #0a0a0f;
+}
+
+.dark-mode ::-webkit-scrollbar-thumb {
+    background: #333;
+    border-radius: 3px;
+}
+
+.dark-mode ::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* ========================
+   THEME TOGGLE BUTTON
+   ======================== */
+.theme-toggle-btn {
+    transition: all 0.3s ease !important;
+}
+
+/* ========================
+   SMOOTH TRANSITION (only main containers)
+   ======================== */
+html {
+    transition: background-color 0.35s ease !important;
+}
+
+html > body {
+    transition: background-color 0.35s ease, color 0.25s ease !important;
+}
+
+/* Sidebar, header, main transitions */
+.light-mode aside,
+.light-mode header,
+.light-mode main,
+.light-mode footer,
+.light-mode nav {
+    transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease !important;
+}
+

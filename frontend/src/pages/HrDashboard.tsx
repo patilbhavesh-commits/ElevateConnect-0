@@ -57,7 +57,13 @@ const HrDashboard: React.FC = () => {
         deadline: '',
         description: '',
         eligibility: '',
-        type: 'Full-time'
+        type: 'Full-time',
+        minCgpa: '',
+        allowedBranches: '',
+        maxBacklogs: '',
+        minAttendance: '',
+        minTenthMarks: '',
+        minTwelfthMarks: ''
     });
 
     useEffect(() => {
@@ -120,7 +126,13 @@ const HrDashboard: React.FC = () => {
             deadline: drive.deadline ? drive.deadline.split('T')[0] : '',
             description: drive.description || '',
             eligibility: drive.eligibility || '',
-            type: drive.type
+            type: drive.type,
+            minCgpa: (drive as any).minCgpa?.toString() || '',
+            allowedBranches: (drive as any).allowedBranches || '',
+            maxBacklogs: (drive as any).maxBacklogs?.toString() || '',
+            minAttendance: (drive as any).minAttendance?.toString() || '',
+            minTenthMarks: (drive as any).minTenthMarks?.toString() || '',
+            minTwelfthMarks: (drive as any).minTwelfthMarks?.toString() || ''
         });
         setIsEditing(true);
         setEditingId(drive.id);
@@ -141,7 +153,9 @@ const HrDashboard: React.FC = () => {
             setShowCreateDrive(false);
             setNewDrive({
                 companyName: '', role: '', package: '', location: '',
-                date: '', deadline: '', description: '', eligibility: '', type: 'Full-time'
+                date: '', deadline: '', description: '', eligibility: '', type: 'Full-time',
+                minCgpa: '', allowedBranches: '', maxBacklogs: '', minAttendance: '',
+                minTenthMarks: '', minTwelfthMarks: ''
             });
             setIsEditing(false);
             setEditingId(null);
@@ -207,7 +221,9 @@ const HrDashboard: React.FC = () => {
                                 setEditingId(null);
                                 setNewDrive({
                                     companyName: '', role: '', package: '', location: '',
-                                    date: '', deadline: '', description: '', eligibility: '', type: 'Full-time'
+                                    date: '', deadline: '', description: '', eligibility: '', type: 'Full-time',
+                                    minCgpa: '', allowedBranches: '', maxBacklogs: '', minAttendance: '',
+                                    minTenthMarks: '', minTwelfthMarks: ''
                                 });
                                 setShowCreateDrive(true);
                             }}
@@ -673,6 +689,25 @@ const HrDashboard: React.FC = () => {
                                                         className="w-full px-6 py-4 bg-white/[0.03] border border-white/5 rounded-2xl outline-none focus:border-purple-500/50 focus:bg-white/[0.05] transition-all text-sm font-medium min-h-[120px]"
                                                         required
                                                     />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Structured Eligibility Criteria */}
+                                        <div className="space-y-6">
+                                            <h3 className="text-[10px] font-black text-white/30 uppercase tracking-[0.3em] pl-1">Automated Filters (Optional)</h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                                <div className="space-y-2">
+                                                    <label className="text-xs font-bold text-white/40 ml-1">Min CGPA</label>
+                                                    <input type="number" step="0.1" min="0" max="10" placeholder="e.g. 7.0" value={newDrive.minCgpa} onChange={(e) => setNewDrive({ ...newDrive, minCgpa: e.target.value })} className="w-full px-4 py-3 bg-white/[0.03] border border-white/5 rounded-2xl outline-none focus:border-purple-500/50 focus:bg-white/[0.05] transition-all text-sm font-medium" />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <label className="text-xs font-bold text-white/40 ml-1">Max Backlogs</label>
+                                                    <input type="number" min="0" placeholder="e.g. 0" value={newDrive.maxBacklogs} onChange={(e) => setNewDrive({ ...newDrive, maxBacklogs: e.target.value })} className="w-full px-4 py-3 bg-white/[0.03] border border-white/5 rounded-2xl outline-none focus:border-purple-500/50 focus:bg-white/[0.05] transition-all text-sm font-medium" />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <label className="text-xs font-bold text-white/40 ml-1">Allowed Branches</label>
+                                                    <input type="text" placeholder="CS,IT,ENTC or ALL" value={newDrive.allowedBranches} onChange={(e) => setNewDrive({ ...newDrive, allowedBranches: e.target.value })} className="w-full px-4 py-3 bg-white/[0.03] border border-white/5 rounded-2xl outline-none focus:border-purple-500/50 focus:bg-white/[0.05] transition-all text-sm font-medium" />
                                                 </div>
                                             </div>
                                         </div>

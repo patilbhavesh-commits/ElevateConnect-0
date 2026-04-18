@@ -15,7 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-@CrossOrigin(origins = "*", maxAge = 3600)
+
 @RestController
 @RequestMapping("/api/files")
 public class FileController {
@@ -39,32 +39,50 @@ public class FileController {
         return ResponseEntity.ok("File Controller is working");
     }
 
+    private static final java.util.Set<String> ALLOWED_RESUME_TYPES = java.util.Set.of("pdf", "doc", "docx");
+    private static final long MAX_RESUME_SIZE = 5 * 1024 * 1024; // 5MB
+
     @PostMapping("/upload/resume")
-    public ResponseEntity<?> uploadResume(@RequestParam("file") MultipartFile file) {
-        System.out.println("Received file upload request: " + file.getOriginalFilename());
+    public ResponseEntity<?> uploadResume(@RequestParam("file") MultipartFile file,
+                                           jakarta.servlet.http.HttpServletRequest request) {
         try {
+            // Validate file
+            if (file.isEmpty()) {
+                return ResponseEntity.badRequest().body(new MessageResponse("No file selected"));
+            }
+            if (file.getSize() > MAX_RESUME_SIZE) {
+                return ResponseEntity.badRequest().body(new MessageResponse("Resume file size exceeds 5MB limit"));
+            }
+
+            // Validate file type
+            String originalFilename = file.getOriginalFilename();
+            if (originalFilename == null || !originalFilename.contains(".")) {
+                return ResponseEntity.badRequest().body(new MessageResponse("File must have a valid extension"));
+            }
+            String extension = originalFilename.substring(originalFilename.lastIndexOf('.') + 1).toLowerCase();
+            if (!ALLOWED_RESUME_TYPES.contains(extension)) {
+                return ResponseEntity.badRequest().body(
+                        new MessageResponse("Only PDF, DOC, and DOCX files are allowed for resumes"));
+            }
+
             // Get current user
             UserDetails userDetails = (UserDetails) SecurityContextHolder.getContext().getAuthentication()
                     .getPrincipal();
             User user = userRepository.findByEmail(userDetails.getUsername()).orElseThrow();
 
-            // Convert to Base64
-            String contentType = file.getContentType();
-            if (contentType == null || contentType.isEmpty()) {
-                contentType = "application/pdf"; // Default to PDF for resumes
-            }
+            // Save file to disk with unique name
+            String fileName = "resume_" + user.getId() + "_" + java.util.UUID.randomUUID() + "." + extension;
+            Path resumePath = this.fileStorageLocation.resolve(fileName);
+            Files.copy(file.getInputStream(), resumePath, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
 
-            String base64Content = java.util.Base64.getEncoder().encodeToString(file.getBytes());
-            // Create Data URI: data:[<mediatype>][;base64],<data>
-            String dataUri = "data:" + contentType + ";base64," + base64Content;
+            // Store ONLY the URL reference in the database — NOT the file contents
+            String baseUrl = request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort();
+            String resumeUrl = baseUrl + "/api/files/download/" + fileName;
 
-            // Save Base64 string to database
-            user.setResumeData(dataUri);
+            user.setResumeData(resumeUrl);
             userRepository.save(user);
-            System.out.println(">>> RESUME UPLOAD: Saved " + file.getOriginalFilename() + " as Base64 ("
-                    + dataUri.length() + " chars)");
 
-            return ResponseEntity.ok(new MessageResponse(dataUri));
+            return ResponseEntity.ok(new MessageResponse(resumeUrl));
         } catch (IOException ex) {
             return ResponseEntity.badRequest().body(new MessageResponse("Could not process file. Please try again!"));
         }
@@ -86,6 +104,12 @@ public class FileController {
             jakarta.servlet.http.HttpServletRequest request) {
         try {
             Path filePath = this.fileStorageLocation.resolve(fileName).normalize();
+
+            // Path traversal protection: ensure resolved path is within upload directory
+            if (!filePath.startsWith(this.fileStorageLocation)) {
+                return ResponseEntity.badRequest().build();
+            }
+
             org.springframework.core.io.Resource resource = new org.springframework.core.io.UrlResource(
                     java.util.Objects.requireNonNull(filePath.toUri()));
 

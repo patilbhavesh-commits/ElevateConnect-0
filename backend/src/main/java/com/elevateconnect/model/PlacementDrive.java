@@ -47,6 +47,20 @@ public class PlacementDrive {
     @Column(nullable = false)
     private String type; // Full-time, Internship
 
+    // Structured eligibility criteria for automated filtering
+    private Double minCgpa;
+
+    @Column(columnDefinition = "TEXT")
+    private String allowedBranches; // Comma-separated: "CS,IT,ENTC"
+
+    private Integer maxBacklogs;
+
+    private Double minAttendance;
+
+    private Double minTenthMarks;
+
+    private Double minTwelfthMarks;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ApprovalStatus approvalStatus = ApprovalStatus.PENDING;

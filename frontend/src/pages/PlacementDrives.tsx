@@ -2,26 +2,28 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getActiveDrives, applyForDrive } from '../services/driveService';
 import { useUser } from '../context/UserContext';
+import { useTheme } from '../context/ThemeContext';
 import { useNavigate } from 'react-router-dom';
-
 import Sidebar from '../components/layout/Sidebar';
+import { Briefcase, MapPin, DollarSign, Calendar, CheckCircle, AlertTriangle, Search } from 'lucide-react';
 
 const PlacementDrives: React.FC = () => {
     const { user } = useUser();
+    const { isDark } = useTheme();
     const [drives, setDrives] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [applying, setApplying] = useState<number | null>(null);
+    const [searchQuery, setSearchQuery] = useState('');
     const navigate = useNavigate();
     const [notification, setNotification] = useState<{ message: string, type: 'success' | 'error' } | null>(null);
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [successCompanyName, setSuccessCompanyName] = useState('');
 
     const showNotification = (message: string, type: 'success' | 'error') => {
         setNotification({ message, type });
         setTimeout(() => setNotification(null), 3000);
     };
-
-    const [showSuccessModal, setShowSuccessModal] = useState(false);
-    const [successCompanyName, setSuccessCompanyName] = useState('');
 
     useEffect(() => {
         const fetchDrivesList = async () => {
@@ -41,22 +43,15 @@ const PlacementDrives: React.FC = () => {
         if (!user) return;
         setApplying(driveId);
         try {
-            // Handle both id and _id cases
             const userIdStr = user.id || (user as any)._id;
             const userId = parseInt(userIdStr);
-            if (isNaN(userId)) {
-                throw new Error("Invalid User ID");
-            }
-
+            if (isNaN(userId)) throw new Error("Invalid User ID");
             await applyForDrive(userId, driveId);
-            // Refresh drives
             const data = await getActiveDrives();
             setDrives(data);
-
-            // Show Success Modal
             setSuccessCompanyName(companyName);
             setShowSuccessModal(true);
-            setTimeout(() => setShowSuccessModal(false), 3000); // Auto close after 3s
+            setTimeout(() => setShowSuccessModal(false), 3000);
         } catch (err: any) {
             showNotification(err.message || 'Failed to apply', 'error');
         } finally {
@@ -64,43 +59,69 @@ const PlacementDrives: React.FC = () => {
         }
     };
 
+    const filteredDrives = drives.filter(d => {
+        const name = (d.companyName || d.company || '').toLowerCase();
+        const role = (d.role || '').toLowerCase();
+        const q = searchQuery.toLowerCase();
+        return name.includes(q) || role.includes(q);
+    });
+
     return (
-        <div className="flex min-h-screen bg-[#0a0a0f] text-white">
+        <div className={`flex min-h-screen ${isDark ? 'bg-[#0a0a0f] text-white' : 'bg-gradient-to-br from-[#ede7f6] via-[#f3e5f5] to-[#fff3e0] text-[#2d1b4e]'}`}>
             <Sidebar />
 
-            <main className="flex-1 ml-20 p-8 relative z-0">
-                {/* ... header ... */}
-                <div className="flex justify-between items-center mb-10">
+            <main className="flex-1 ml-20 flex flex-col h-screen overflow-y-auto custom-scrollbar">
+                {/* Header */}
+                <header className={`h-24 backdrop-blur-xl border-b flex items-center justify-between px-10 sticky top-0 z-50 ${isDark ? 'bg-[#0a0a0f]/80 border-white/5' : 'bg-white/70 border-purple-200/30'}`}>
                     <div>
-                        <h1 className="text-3xl font-extrabold bg-gradient-to-br from-white to-[#a78bfa] bg-clip-text text-transparent">
+                        <h1 className={`text-2xl font-black tracking-tight bg-clip-text text-transparent ${isDark ? 'bg-gradient-to-r from-white to-white/60' : 'bg-gradient-to-r from-[#2d1b4e] to-[#6b5b8a]'}`}>
                             Active Placement Drives
                         </h1>
-                        <p className="text-white/50">Explore and apply for the latest opportunities.</p>
+                        <p className={`text-xs mt-1 ${isDark ? 'text-white/40' : 'text-[#6b5b8a]'}`}>
+                            Explore and apply for the latest opportunities
+                        </p>
                     </div>
-                    <button className="px-6 py-3 bg-white/5 border border-white/10 rounded-xl font-semibold hover:bg-white/10 transition-all">
-                        Filter Results
-                    </button>
-                </div>
+                    <div className="flex items-center gap-3">
+                        <div className="relative group">
+                            <input
+                                type="text"
+                                placeholder="Search by company or role..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className={`py-3 px-5 pl-11 rounded-2xl outline-none text-sm font-medium w-64 transition-all border ${isDark
+                                    ? 'bg-white/5 border-white/10 focus:border-purple-500/50 focus:bg-white/10'
+                                    : 'bg-white/60 border-purple-200/30 focus:border-purple-400 focus:bg-white'}`}
+                            />
+                            <Search className={`absolute left-4 top-1/2 -translate-y-1/2 ${isDark ? 'text-white/20' : 'text-[#6b5b8a]'} group-focus-within:text-purple-400 transition-colors`} size={16} />
+                        </div>
+                    </div>
+                </header>
 
-                {loading ? (
-                    <div className="p-8 flex items-center justify-center min-h-[400px]">
-                        <div className="w-12 h-12 border-4 border-purple-500/20 border-t-purple-500 rounded-full animate-spin"></div>
-                    </div>
-                ) : error ? (
-                    <div className="p-20 text-center">
-                        <div className="text-red-400 text-xl font-bold mb-4">⚠️ Oops! Failed to load drives.</div>
-                        <p className="text-white/50 mb-6">{error}</p>
-                        <button onClick={() => window.location.reload()} className="px-6 py-2 bg-white/10 rounded-lg text-sm font-bold hover:bg-white/20">Try Again</button>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 gap-6">
-                        {!Array.isArray(drives) || drives.length === 0 ? (
-                            <div className="text-center py-20 text-white/30">No active drives found.</div>
-                        ) : (
-                            drives.map((drive, index) => {
-                                if (!drive) return null;
+                <div className="p-8 space-y-6">
+                    {loading ? (
+                        <div className="flex items-center justify-center min-h-[400px]">
+                            <div className="w-12 h-12 border-4 border-purple-500/20 border-t-purple-500 rounded-full animate-spin"></div>
+                        </div>
+                    ) : error ? (
+                        <div className="text-center py-20">
+                            <div className="text-4xl mb-4">⚠️</div>
+                            <div className="text-red-400 text-xl font-bold mb-4">Failed to load drives</div>
+                            <p className={`mb-6 ${isDark ? 'text-white/40' : 'text-[#6b5b8a]'}`}>{error}</p>
+                            <button onClick={() => window.location.reload()} className="px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-xl font-bold">
+                                Try Again
+                            </button>
+                        </div>
+                    ) : filteredDrives.length === 0 ? (
+                        <div className={`text-center py-20 ${isDark ? 'text-white/30' : 'text-[#6b5b8a]'}`}>
+                            <div className="text-5xl mb-4">🔍</div>
+                            <h3 className="text-lg font-bold mb-2">{searchQuery ? 'No matching drives' : 'No active drives'}</h3>
+                            <p className="text-sm">{searchQuery ? 'Try a different search term' : 'Check back later for new opportunities'}</p>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 gap-5">
+                            {filteredDrives.map((drive, index) => {
                                 const companyName = drive.companyName || drive.company || "Unknown Company";
-                                const logoLetter = (companyName)[0] || "C";
+                                const logoLetter = companyName[0] || "C";
                                 const pkg = drive.package || drive.salary || "N/A";
 
                                 return (
@@ -108,85 +129,100 @@ const PlacementDrives: React.FC = () => {
                                         key={drive.id || index}
                                         initial={{ opacity: 0, x: -20 }}
                                         animate={{ opacity: 1, x: 0 }}
-                                        transition={{ delay: index * 0.1 }}
-                                        className="p-6 rounded-[24px] bg-white/5 backdrop-blur-[20px] border border-white/10 flex flex-wrap items-center justify-between group hover:border-[#8b5cf6]/50 hover:bg-white/8 transition-all cursor-pointer relative z-10"
-                                        onClick={() => {
-                                            if (drive.id) navigate(`/drives/${drive.id}`);
-                                        }}
+                                        transition={{ delay: index * 0.06 }}
+                                        className={`p-6 rounded-[24px] backdrop-blur-xl border flex flex-wrap items-center justify-between group cursor-pointer transition-all ${isDark
+                                            ? 'bg-white/[0.04] border-white/5 hover:border-[#8b5cf6]/50 hover:bg-white/[0.06]'
+                                            : 'bg-white/70 border-purple-200/30 hover:border-purple-400/50 hover:bg-white/90 hover:shadow-lg hover:shadow-purple-500/10'}`}
+                                        onClick={() => drive.id && navigate(`/drives/${drive.id}`)}
                                     >
-                                        <div className="flex items-center gap-6">
-                                            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#8b5cf6] to-[#3b82f6] flex items-center justify-center text-2xl font-bold">
+                                        <div className="flex items-center gap-5">
+                                            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#8b5cf6] to-[#3b82f6] flex items-center justify-center text-xl font-black text-white shadow-lg group-hover:scale-110 transition-transform">
                                                 {logoLetter}
                                             </div>
                                             <div>
-                                                <h3 className="text-xl font-bold text-white">{companyName}</h3>
-                                                <p className="text-white/50 text-sm">{drive.role || "Role N/A"}</p>
+                                                <h3 className="text-lg font-bold group-hover:text-purple-400 transition-colors">{companyName}</h3>
+                                                <div className="flex items-center gap-3 mt-1">
+                                                    <span className={`flex items-center gap-1 text-xs font-medium ${isDark ? 'text-white/50' : 'text-[#6b5b8a]'}`}>
+                                                        <Briefcase size={12} /> {drive.role || "Role N/A"}
+                                                    </span>
+                                                    <span className={`flex items-center gap-1 text-xs font-medium ${isDark ? 'text-white/50' : 'text-[#6b5b8a]'}`}>
+                                                        <MapPin size={12} /> {drive.location || "TBA"}
+                                                    </span>
+                                                </div>
                                             </div>
                                         </div>
 
-                                        <div className="flex gap-12">
-                                            <div>
-                                                <p className="text-[10px] text-white/30 uppercase tracking-widest mb-1">Package</p>
-                                                <p className="text-white font-medium">{pkg}</p>
+                                        <div className="flex items-center gap-8">
+                                            <div className="text-center">
+                                                <p className={`text-[10px] uppercase tracking-widest mb-1 ${isDark ? 'text-white/30' : 'text-[#6b5b8a]'}`}>Package</p>
+                                                <p className="text-emerald-400 font-bold text-sm flex items-center gap-1"><DollarSign size={12} />{pkg}</p>
                                             </div>
-                                            <div>
-                                                <p className="text-[10px] text-white/30 uppercase tracking-widest mb-1">Criteria</p>
-                                                <p className="text-white font-medium">{drive.eligibility || "N/A"}</p>
+                                            <div className="text-center">
+                                                <p className={`text-[10px] uppercase tracking-widest mb-1 ${isDark ? 'text-white/30' : 'text-[#6b5b8a]'}`}>Deadline</p>
+                                                <p className={`text-sm font-medium flex items-center gap-1 ${isDark ? 'text-white/70' : 'text-[#2d1b4e]'}`}>
+                                                    <Calendar size={12} />
+                                                    {drive.deadline ? new Date(drive.deadline).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'TBA'}
+                                                </p>
                                             </div>
-                                            <div className="flex items-center">
-                                                <span className={`px-4 py-1.5 rounded-full text-xs font-bold ${drive.status === 'Applied' ? 'bg-green-500/20 text-green-500' : 'bg-purple-500/20 text-purple-500'}`}>
-                                                    {drive.status || "Open"}
-                                                </span>
-                                            </div>
-                                        </div>
+                                            <span className={`px-4 py-1.5 rounded-full text-xs font-bold ${drive.status === 'Applied'
+                                                ? 'bg-green-500/20 text-green-400 border border-green-500/20'
+                                                : 'bg-purple-500/20 text-purple-400 border border-purple-500/20'}`}>
+                                                {drive.status || "Open"}
+                                            </span>
 
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                if (drive.status !== 'Applied' && drive.id) handleApply(drive.id, companyName);
-                                            }}
-                                            disabled={drive.status === 'Applied' || applying === drive.id}
-                                            className={`px-8 py-3 rounded-xl font-bold transition-all ${drive.status === 'Applied' ? 'bg-white/5 text-white/40 cursor-not-allowed' : 'bg-gradient-to-r from-[#8b5cf6] to-[#3b82f6] text-white hover:shadow-lg hover:shadow-purple-500/30 hover:-translate-y-0.5'} ${applying === drive.id ? 'opacity-50' : ''}`}
-                                        >
-                                            {applying === drive.id ? 'Applying...' : (drive.status === 'Applied' ? 'View Status' : 'Apply Now')}
-                                        </button>
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    if (drive.status !== 'Applied' && drive.id) handleApply(drive.id, companyName);
+                                                }}
+                                                disabled={drive.status === 'Applied' || applying === drive.id}
+                                                className={`px-6 py-3 rounded-xl font-bold text-sm transition-all ${drive.status === 'Applied'
+                                                    ? (isDark ? 'bg-white/5 text-white/40 cursor-not-allowed' : 'bg-gray-100 text-gray-400 cursor-not-allowed')
+                                                    : 'bg-gradient-to-r from-[#8b5cf6] to-[#3b82f6] text-white hover:shadow-lg hover:shadow-purple-500/30 hover:-translate-y-0.5'
+                                                    } ${applying === drive.id ? 'opacity-50' : ''}`}
+                                            >
+                                                {applying === drive.id ? 'Applying...' : (drive.status === 'Applied' ? 'Applied ✓' : 'Quick Apply')}
+                                            </button>
+                                        </div>
                                     </motion.div>
                                 );
-                            })
-                        )}
-                    </div>
-                )}
+                            })}
+                        </div>
+                    )}
+                </div>
             </main>
 
             {/* Success Modal */}
-            {showSuccessModal && (
-                <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[100]">
-                    <motion.div
-                        initial={{ scale: 0.5, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        className="bg-[#15151e] border border-green-500/30 rounded-3xl p-8 flex flex-col items-center shadow-[0_0_50px_rgba(34,197,94,0.2)] max-w-sm text-center"
-                    >
-                        <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mb-6 text-green-500">
-                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                        </div>
-                        <h3 className="text-2xl font-bold text-white mb-2">Application Sent! 🚀</h3>
-                        <p className="text-white/60 mb-6">
-                            Successfully applied to <span className="text-white font-bold">{successCompanyName}</span>.
-                            Good luck!
-                        </p>
-                        <button
-                            onClick={() => setShowSuccessModal(false)}
-                            className="bg-white/10 hover:bg-white/20 text-white px-8 py-2 rounded-xl font-bold transition-all"
+            <AnimatePresence>
+                {showSuccessModal && (
+                    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[100]">
+                        <motion.div
+                            initial={{ scale: 0.5, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.9, opacity: 0 }}
+                            className={`rounded-3xl p-8 flex flex-col items-center shadow-2xl max-w-sm text-center border ${isDark
+                                ? 'bg-[#15151e] border-green-500/30 shadow-green-500/20'
+                                : 'bg-white border-green-200 shadow-green-500/10'}`}
                         >
-                            Awesome
-                        </button>
-                    </motion.div>
-                </div>
-            )}
+                            <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mb-6 text-green-500">
+                                <CheckCircle size={40} />
+                            </div>
+                            <h3 className="text-2xl font-bold mb-2">Application Sent! 🚀</h3>
+                            <p className={`mb-6 ${isDark ? 'text-white/60' : 'text-[#6b5b8a]'}`}>
+                                Successfully applied to <span className="font-bold">{successCompanyName}</span>. Good luck!
+                            </p>
+                            <button
+                                onClick={() => setShowSuccessModal(false)}
+                                className={`px-8 py-2 rounded-xl font-bold transition-all ${isDark ? 'bg-white/10 hover:bg-white/20 text-white' : 'bg-purple-100 hover:bg-purple-200 text-[#2d1b4e]'}`}
+                            >
+                                Awesome
+                            </button>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
 
-            {/* Notifications */}
+            {/* Notification Toast */}
             <AnimatePresence>
                 {notification && (
                     <motion.div
@@ -194,22 +230,11 @@ const PlacementDrives: React.FC = () => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 20, scale: 0.9 }}
                         className={`fixed bottom-8 right-8 z-[200] px-6 py-4 rounded-2xl shadow-2xl border flex items-center gap-3 font-bold backdrop-blur-xl ${notification.type === 'success'
-                            ? 'bg-green-500/10 border-green-500/20 text-green-400 shadow-green-500/10'
-                            : 'bg-red-500/10 border-red-500/20 text-red-400 shadow-red-500/10'
-                            }`}
+                            ? 'bg-green-500/10 border-green-500/20 text-green-400'
+                            : 'bg-red-500/10 border-red-500/20 text-red-400'}`}
                     >
                         <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${notification.type === 'success' ? 'bg-green-500/20' : 'bg-red-500/20'}`}>
-                            {notification.type === 'success' ? (
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>
-                            ) : (
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                                    <line x1="12" y1="9" x2="12" y2="13"></line>
-                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                                </svg>
-                            )}
+                            {notification.type === 'success' ? <CheckCircle size={18} /> : <AlertTriangle size={18} />}
                         </div>
                         {notification.message}
                     </motion.div>

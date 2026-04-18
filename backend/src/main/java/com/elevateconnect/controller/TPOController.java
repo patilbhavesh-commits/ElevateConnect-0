@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@CrossOrigin(origins = "*", maxAge = 3600)
+
 @RestController
 @RequestMapping("/api/tpo")
 public class TPOController {
@@ -38,11 +38,13 @@ public class TPOController {
 
     @GetMapping("/drives/pending")
     public ResponseEntity<?> getPendingDrives() {
-        List<PlacementDrive> pendingDrives = driveRepository.findAll().stream()
-                .filter(drive -> drive.getApprovalStatus() == ApprovalStatus.PENDING)
-                .toList();
+        // Database-level filtering instead of loading all drives
+        List<PlacementDrive> pendingDrives = driveRepository.findByApprovalStatus(ApprovalStatus.PENDING);
         return ResponseEntity.ok(pendingDrives);
     }
+
+    @Autowired
+    private com.elevateconnect.service.EmailService emailService;
 
     @PutMapping("/drives/{id}/approve")
     public ResponseEntity<?> approveDrive(@PathVariable Long id) {
@@ -59,9 +61,17 @@ public class TPOController {
         drive.setReviewedAt(LocalDateTime.now());
         driveRepository.save(drive);
 
+        // In-app notification
         notificationService.notifyAllStudents(
                 "New Drive: " + drive.getCompanyName() + " - " + drive.getRole() + " posted.",
                 "INFO");
+
+        // Email alert (async — won't block response)
+        List<String> studentEmails = userRepository.findByRole(Role.STUDENT).stream()
+                .map(User::getEmail).toList();
+        if (!studentEmails.isEmpty()) {
+            emailService.sendDriveAlert(studentEmails, drive.getCompanyName(), drive.getRole());
+        }
 
         return ResponseEntity.ok(new MessageResponse("Drive approved successfully!"));
     }
@@ -90,14 +100,11 @@ public class TPOController {
     public ResponseEntity<?> getAllStudents(@RequestParam(required = false) String status) {
         List<User> students;
         if (status != null) {
+            // Database-level filtering instead of loading all users
             AccountStatus accountStatus = AccountStatus.valueOf(status.toUpperCase());
-            students = userRepository.findAll().stream()
-                    .filter(user -> user.getRole() == Role.STUDENT && user.getAccountStatus() == accountStatus)
-                    .toList();
+            students = userRepository.findByRoleAndAccountStatus(Role.STUDENT, accountStatus);
         } else {
-            students = userRepository.findAll().stream()
-                    .filter(user -> user.getRole() == Role.STUDENT)
-                    .toList();
+            students = userRepository.findByRole(Role.STUDENT);
         }
         return ResponseEntity.ok(students);
     }

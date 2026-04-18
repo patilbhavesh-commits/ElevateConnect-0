@@ -13,9 +13,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import org.springframework.transaction.annotation.Transactional;
 
-@CrossOrigin(origins = "*", maxAge = 3600)
+
 @RestController
 @RequestMapping("/api/drives")
 public class DriveController {
@@ -31,10 +32,8 @@ public class DriveController {
 
     @GetMapping
     public List<PlacementDrive> getAllDrives() {
-        // Only return approved drives for students
-        return driveRepository.findAll().stream()
-                .filter(drive -> drive.getApprovalStatus() == ApprovalStatus.APPROVED)
-                .toList();
+        // Database-level filtering — only return approved drives
+        return driveRepository.findByApprovalStatus(ApprovalStatus.APPROVED);
     }
 
     @GetMapping("/all")
@@ -52,10 +51,9 @@ public class DriveController {
 
     @GetMapping("/active")
     public List<PlacementDrive> getActiveDrives() {
-        // Only return approved and active drives
-        return driveRepository.findByDeadlineAfter(LocalDate.now().minusDays(1)).stream()
-                .filter(drive -> drive.getApprovalStatus() == ApprovalStatus.APPROVED)
-                .toList();
+        // Database-level filtering — approved AND deadline not passed
+        return driveRepository.findByApprovalStatusAndDeadlineAfter(
+                ApprovalStatus.APPROVED, LocalDate.now().minusDays(1));
     }
 
     @GetMapping("/{id}")
@@ -75,25 +73,8 @@ public class DriveController {
         User currentUser = userRepository.findByEmail(userDetails.getUsername()).orElseThrow();
 
         drive.setCreatedBy(currentUser);
+        // Drive starts as PENDING — email alerts are sent after TPO approval (in TPOController)
         PlacementDrive savedDrive = driveRepository.save(drive);
-
-        System.out.println(">>> DRIVE CREATED: " + drive.getCompanyName() + " by " + currentUser.getEmail());
-
-        // Fetch all student emails and send alert
-        List<String> studentEmails = userRepository.findAll().stream()
-                .filter(u -> u.getRole() == com.elevateconnect.model.Role.STUDENT)
-                .map(com.elevateconnect.model.User::getEmail)
-                .toList();
-
-        System.out.println(">>> FOUND STUDENTS: " + studentEmails.size() + " students");
-        System.out.println(">>> STUDENT EMAILS: " + studentEmails);
-
-        if (!studentEmails.isEmpty()) {
-            System.out.println(">>> TRIGGERING EMAIL SERVICE...");
-            emailService.sendDriveAlert(studentEmails, drive.getCompanyName(), drive.getRole());
-        } else {
-            System.out.println(">>> NO STUDENTS FOUND - EMAIL NOT SENT");
-        }
 
         return savedDrive;
     }
@@ -111,6 +92,13 @@ public class DriveController {
                     drive.setDescription(driveDetails.getDescription());
                     drive.setEligibility(driveDetails.getEligibility());
                     drive.setType(driveDetails.getType());
+                    // Structured eligibility criteria
+                    drive.setMinCgpa(driveDetails.getMinCgpa());
+                    drive.setAllowedBranches(driveDetails.getAllowedBranches());
+                    drive.setMaxBacklogs(driveDetails.getMaxBacklogs());
+                    drive.setMinAttendance(driveDetails.getMinAttendance());
+                    drive.setMinTenthMarks(driveDetails.getMinTenthMarks());
+                    drive.setMinTwelfthMarks(driveDetails.getMinTwelfthMarks());
                     return ResponseEntity.ok(driveRepository.save(drive));
                 })
                 .orElse(ResponseEntity.notFound().build());
@@ -131,6 +119,32 @@ public class DriveController {
                     java.util.Objects.requireNonNull(drive);
                     driveRepository.delete(drive);
                     return ResponseEntity.ok().build();
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @Autowired
+    com.elevateconnect.service.EligibilityService eligibilityService;
+
+    @GetMapping("/{id}/check-eligibility")
+    public ResponseEntity<?> checkEligibility(@PathVariable long id) {
+        org.springframework.security.core.userdetails.UserDetails userDetails = (org.springframework.security.core.userdetails.UserDetails) org.springframework.security.core.context.SecurityContextHolder
+                .getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findByEmail(userDetails.getUsername()).orElseThrow();
+
+        return driveRepository.findById(id)
+                .map(drive -> ResponseEntity.ok(eligibilityService.checkEligibility(currentUser, drive)))
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{id}/eligible-students")
+    public ResponseEntity<?> getEligibleStudents(@PathVariable long id) {
+        return driveRepository.findById(id)
+                .map(drive -> {
+                    Map<String, Object> result = new java.util.HashMap<>();
+                    result.put("students", eligibilityService.getEligibleStudents(drive));
+                    result.put("stats", eligibilityService.getEligibilityStats(drive));
+                    return ResponseEntity.ok(result);
                 })
                 .orElse(ResponseEntity.notFound().build());
     }

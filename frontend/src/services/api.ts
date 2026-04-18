@@ -1,4 +1,4 @@
-const BASE_URL = 'http://localhost:8089/api';
+const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8089/api';
 
 export const fetchWithAuth = async (endpoint: string, options: RequestInit = {}) => {
     const token = localStorage.getItem('token');

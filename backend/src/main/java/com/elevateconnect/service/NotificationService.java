@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class NotificationService {
@@ -20,17 +21,22 @@ public class NotificationService {
     private UserRepository userRepository;
 
     public void notifyAllStudents(String message, String type) {
-        List<User> students = userRepository.findAll().stream()
-                .filter(user -> user.getRole() == Role.STUDENT)
-                .toList();
+        // Use repository-level filtering instead of loading all users
+        List<User> students = userRepository.findByRole(Role.STUDENT);
 
-        for (User student : students) {
-            Notification notification = new Notification();
-            notification.setUser(student);
-            notification.setMessage(message);
-            notification.setType(type);
-            notificationRepository.save(notification);
-        }
+        // Batch create notifications
+        List<Notification> notifications = students.stream()
+                .map(student -> {
+                    Notification notification = new Notification();
+                    notification.setUser(student);
+                    notification.setMessage(message);
+                    notification.setType(type);
+                    return notification;
+                })
+                .collect(Collectors.toList());
+
+        // Single batch save instead of N individual saves
+        notificationRepository.saveAll(notifications);
     }
 
     public void notifyUser(User user, String message, String type) {

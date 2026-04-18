@@ -10,8 +10,8 @@ export const getAllDrives = async () => {
     return response.json();
 };
 
-export const applyForDrive = async (userId: number, driveId: number) => {
-    const response = await fetchWithAuth(`/applications/apply?userId=${userId}&driveId=${driveId}`, {
+export const applyForDrive = async (_userId: number, driveId: number) => {
+    const response = await fetchWithAuth(`/applications/apply?driveId=${driveId}`, {
         method: 'POST'
     });
     return response.json();

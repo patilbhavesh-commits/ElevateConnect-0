@@ -8,7 +8,9 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "applications")
+@Table(name = "applications", uniqueConstraints = {
+    @UniqueConstraint(columnNames = {"user_id", "drive_id"}, name = "uk_user_drive")
+})
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -23,6 +25,9 @@ public class Application {
     private ApplicationStatus status = ApplicationStatus.Applied;
 
     private String resume; // Link to resume
+
+    @Enumerated(EnumType.STRING)
+    private RejectionStage rejectionStage; // Stage at which rejection happened
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)

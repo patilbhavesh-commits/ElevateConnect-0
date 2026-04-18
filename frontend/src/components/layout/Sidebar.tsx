@@ -1,5 +1,6 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useUser } from '../../context/UserContext';
+import { useTheme } from '../../context/ThemeContext';
 import {
     LayoutDashboard,
     Briefcase,
@@ -8,13 +9,15 @@ import {
     User,
     BookOpen,
     LogOut,
-    CheckSquare
+    CheckSquare,
+    GraduationCap
 } from 'lucide-react';
 
 const Sidebar = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const { user, logout } = useUser();
+    const { isDark } = useTheme();
 
     const isActive = (path: string) => {
         if (path === '/hr' || path === '/tpo' || path === '/dashboard' || path === '/alumni') {
@@ -68,6 +71,7 @@ const Sidebar = () => {
                     { icon: <LayoutDashboard size={22} />, path: '/dashboard', title: 'Dashboard' },
                     { icon: <Briefcase size={22} />, path: '/placements', title: 'Placements' },
                     { icon: <CheckSquare size={22} />, path: '/applications', title: 'Applications' },
+                    { icon: <GraduationCap size={22} />, path: '/improvements', title: 'Skill Recovery' },
                     { icon: <BookOpen size={22} />, path: '/questions', title: 'Questions' },
                     { icon: <MessageSquare size={22} />, path: '/chat', title: 'Chat' },
                     { icon: <User size={22} />, path: '/profile', title: 'Profile' },
@@ -76,9 +80,9 @@ const Sidebar = () => {
     };
 
     return (
-        <aside className="w-20 bg-[#0a0a0f]/80 backdrop-blur-xl border-r border-white/10 flex flex-col items-center py-8 fixed h-full z-[100] shadow-2xl">
+        <aside className={`w-20 backdrop-blur-xl border-r flex flex-col items-center py-8 fixed h-full z-[100] shadow-2xl ${isDark ? 'bg-[#0a0a0f]/80 border-white/10' : 'bg-white/80 border-purple-200/30'}`}>
             <div
-                className="w-12 h-12 rounded-2xl bg-[#12121a] border border-white/10 flex items-center justify-center p-1 cursor-pointer hover:scale-110 active:scale-95 transition-all overflow-hidden mb-12"
+                className={`w-12 h-12 rounded-2xl border flex items-center justify-center p-1 cursor-pointer hover:scale-110 active:scale-95 transition-all overflow-hidden mb-12 ${isDark ? 'bg-[#12121a] border-white/10' : 'bg-purple-50 border-purple-200/40'}`}
                 onClick={() => navigate(getHomeRoute())}
             >
                 <img src="/logo.png" alt="Logo" className="w-full h-full object-contain" />
@@ -91,12 +95,13 @@ const Sidebar = () => {
                         active={isActive(item.path)}
                         title={item.title}
                         onClick={() => navigate(item.path)}
+                        isDark={isDark}
                     />
                 ))}
             </nav>
             <button
                 onClick={logout}
-                className="w-12 h-12 rounded-2xl flex items-center justify-center text-white/20 hover:bg-red-500/10 hover:text-red-500 transition-all mb-4 group relative"
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all mb-4 group relative ${isDark ? 'text-white/20 hover:bg-red-500/10' : 'text-[#9d90b8] hover:bg-red-50'} hover:text-red-500`}
                 title="Logout"
             >
                 <LogOut size={22} />
@@ -108,19 +113,19 @@ const Sidebar = () => {
     );
 };
 
-const NavItem = ({ icon, active = false, title, onClick }: { icon: React.ReactNode, active?: boolean, title: string, onClick?: () => void }) => (
+const NavItem = ({ icon, active = false, title, onClick, isDark = true }: { icon: React.ReactNode, active?: boolean, title: string, onClick?: () => void, isDark?: boolean }) => (
     <div
         onClick={onClick}
         className={`w-12 h-12 rounded-2xl flex items-center justify-center cursor-pointer transition-all group relative ${active
             ? 'bg-gradient-to-br from-[#8b5cf6] to-[#3b82f6] text-white shadow-lg shadow-purple-500/30'
-            : 'text-white/30 hover:bg-white/5 hover:text-white'}`}
+            : isDark ? 'text-white/30 hover:bg-white/5 hover:text-white' : 'text-[#9d90b8] hover:bg-purple-100/50 hover:text-[#4a1d96]'}`}
     >
         {icon}
-        <div className={`absolute left-full ml-4 px-3 py-2 bg-white/10 backdrop-blur-md border border-white/10 text-white text-xs font-bold rounded-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-all whitespace-nowrap z-[200] ${active ? 'bg-purple-500/20' : ''}`}>
+        <div className={`absolute left-full ml-4 px-3 py-2 backdrop-blur-md border text-xs font-bold rounded-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-all whitespace-nowrap z-[200] ${isDark ? 'bg-white/10 border-white/10 text-white' : 'bg-white border-purple-200/40 text-[#2d1b4e] shadow-lg shadow-purple-200/20'} ${active ? (isDark ? 'bg-purple-500/20' : 'bg-purple-50') : ''}`}>
             {title}
         </div>
         {active && (
-            <div className="absolute left-0 w-1 h-6 bg-white rounded-r-full"></div>
+            <div className={`absolute left-0 w-1 h-6 rounded-r-full ${isDark ? 'bg-white' : 'bg-purple-500'}`}></div>
         )}
     </div>
 );

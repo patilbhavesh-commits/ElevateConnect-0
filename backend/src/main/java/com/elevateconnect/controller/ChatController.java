@@ -14,6 +14,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -24,10 +27,12 @@ import java.util.Map;
 import java.util.HashMap;
 import org.springframework.transaction.annotation.Transactional;
 
-@CrossOrigin(origins = "*", maxAge = 3600)
+
 @RestController
 @RequestMapping("/api/chat")
 public class ChatController {
+
+    private static final Logger logger = LoggerFactory.getLogger(ChatController.class);
 
     @Autowired
     ChatRepository chatRepository;
@@ -126,7 +131,7 @@ public class ChatController {
     }
 
     @PostMapping("/send")
-    public ResponseEntity<?> sendMessage(@RequestBody ChatRequest chatRequest) {
+    public ResponseEntity<?> sendMessage(@Valid @RequestBody ChatRequest chatRequest) {
         UserDetails userDetails = (UserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         User sender = userRepository.findByEmail(userDetails.getUsername()).orElseThrow();
 
@@ -147,18 +152,48 @@ public class ChatController {
         return ResponseEntity.ok(chat);
     }
 
+    private static final java.util.Set<String> ALLOWED_EXTENSIONS = java.util.Set.of(
+            "jpg", "jpeg", "png", "gif", "webp", "pdf", "doc", "docx", "txt", "mp4", "mp3"
+    );
+    private static final long MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+
     @PostMapping("/upload")
-    public ResponseEntity<?> uploadFile(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<?> uploadFile(@RequestParam("file") MultipartFile file,
+                                         jakarta.servlet.http.HttpServletRequest request) {
         try {
-            String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
+            // Validate file is not empty
+            if (file.isEmpty()) {
+                return ResponseEntity.badRequest().body(Map.of("message", "File is empty"));
+            }
+
+            // Validate file size
+            if (file.getSize() > MAX_FILE_SIZE) {
+                return ResponseEntity.badRequest().body(Map.of("message", "File size exceeds 10MB limit"));
+            }
+
+            // Validate file type by extension
+            String originalFilename = file.getOriginalFilename();
+            if (originalFilename == null || !originalFilename.contains(".")) {
+                return ResponseEntity.badRequest().body(Map.of("message", "File must have a valid extension"));
+            }
+            String extension = originalFilename.substring(originalFilename.lastIndexOf('.') + 1).toLowerCase();
+            if (!ALLOWED_EXTENSIONS.contains(extension)) {
+                return ResponseEntity.badRequest().body(Map.of(
+                        "message", "File type not allowed. Allowed types: " + ALLOWED_EXTENSIONS
+                ));
+            }
+
+            // Sanitize filename: UUID + safe extension only
+            String fileName = UUID.randomUUID() + "." + extension;
             Path path = Paths.get("uploads");
             if (!Files.exists(path))
                 Files.createDirectories(path);
             Files.copy(file.getInputStream(), path.resolve(fileName), StandardCopyOption.REPLACE_EXISTING);
-            return ResponseEntity.ok(Map.of("url", "http://localhost:8089/uploads/" + fileName));
+            String baseUrl = request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort();
+            return ResponseEntity.ok(Map.of("url", baseUrl + "/uploads/" + fileName));
         } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.internalServerError().body("Upload failed");
+            logger.error("File upload failed: {}", e.getMessage(), e);
+            return ResponseEntity.internalServerError().body(Map.of("message", "Upload failed"));
         }
     }
 

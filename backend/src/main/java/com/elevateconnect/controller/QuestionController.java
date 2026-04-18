@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@CrossOrigin(origins = "*", maxAge = 3600)
+
 @RestController
 @RequestMapping("/api/questions")
 public class QuestionController {
@@ -99,10 +99,21 @@ public class QuestionController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteQuestion(@PathVariable Long id) {
-        if (!questionRepository.existsById(java.util.Objects.requireNonNull(id))) {
-            return ResponseEntity.notFound().build();
-        }
-        questionRepository.deleteById(java.util.Objects.requireNonNull(id));
-        return ResponseEntity.ok().build();
+        return questionRepository.findById(java.util.Objects.requireNonNull(id)).map(q -> {
+            UserDetails userDetails = (UserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            User currentUser = userRepository.findByEmail(userDetails.getUsername()).orElseThrow();
+
+            // Only the owner or TPO/ADMIN can delete
+            boolean isOwner = q.getUser() != null && q.getUser().getId().equals(currentUser.getId());
+            boolean isAdmin = currentUser.getRole() == com.elevateconnect.model.Role.TPO
+                    || currentUser.getRole() == com.elevateconnect.model.Role.ADMIN;
+
+            if (!isOwner && !isAdmin) {
+                return ResponseEntity.status(403).body("You are not authorized to delete this question");
+            }
+
+            questionRepository.deleteById(java.util.Objects.requireNonNull(id));
+            return ResponseEntity.ok().build();
+        }).orElse(ResponseEntity.notFound().build());
     }
 }

@@ -2,11 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Zap, BarChart, GraduationCap, Users, TrendingUp, Bell, CheckCircle, ArrowRight, Play } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
 const logo = "/logo.png";
 
 const LandingPage: React.FC = () => {
     const navigate = useNavigate();
+    const { isDark } = useTheme();
     const [stats, setStats] = useState({
         drives: 0,
         placed: 0,
@@ -33,7 +35,7 @@ const LandingPage: React.FC = () => {
     };
 
     return (
-        <div className="relative text-white min-h-screen bg-[#0a0a0f] overflow-x-hidden">
+        <div className={`relative min-h-screen overflow-x-hidden ${isDark ? 'text-white bg-[#0a0a0f]' : 'text-[#2d1b4e] bg-gradient-to-br from-[#ede7f6] via-[#f3e5f5] to-[#fff3e0]'}`}>
             {/* Background Gradients */}
             <div className="fixed inset-0 pointer-events-none">
                 <div className="absolute top-[10%] left-[20%] w-[500px] h-[500px] bg-purple-600/20 blur-[120px] rounded-full mix-blend-screen" />
@@ -46,7 +48,7 @@ const LandingPage: React.FC = () => {
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8 }}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-medium text-white/80 mb-8 backdrop-blur-sm hover:bg-white/10 transition-colors cursor-default"
+                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-8 backdrop-blur-sm cursor-default transition-colors ${isDark ? 'bg-white/5 border border-white/10 text-white/80 hover:bg-white/10' : 'bg-white/70 border border-purple-200/40 text-[#4a1d96] hover:bg-white/90'}`}
                 >
                     <span className="flex h-2 w-2 rounded-full bg-green-500 animate-pulse" />
                     Revolutionizing Campus Placements
@@ -66,7 +68,7 @@ const LandingPage: React.FC = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.4 }}
-                    className="text-lg md:text-xl text-white/60 mb-12 max-w-[800px] mx-auto leading-relaxed"
+                    className={`text-lg md:text-xl mb-12 max-w-[800px] mx-auto leading-relaxed ${isDark ? 'text-white/60' : 'text-[#5b4a7a]'}`}
                 >
                     A unified ecosystem that automates placement drives, provides personalized feedback, and suggests curated courses to restore eligibility and accelerate your career growth.
                 </motion.p>
@@ -81,7 +83,7 @@ const LandingPage: React.FC = () => {
                         Get Started Free
                         <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                     </button>
-                    <button onClick={handleWatchDemo} className="group px-8 py-4 rounded-xl font-bold bg-white/10 hover:bg-white/20 border border-white/10 backdrop-blur-sm transition-all flex items-center gap-2 cursor-pointer">
+                    <button onClick={handleWatchDemo} className={`group px-8 py-4 rounded-xl font-bold backdrop-blur-sm transition-all flex items-center gap-2 cursor-pointer ${isDark ? 'bg-white/10 hover:bg-white/20 border border-white/10 text-white' : 'bg-white/70 hover:bg-white border border-purple-200/40 text-[#4a1d96]'}`}>
                         <Play size={18} className="fill-current" />
                         Watch Demo
                     </button>
@@ -119,7 +121,7 @@ const LandingPage: React.FC = () => {
             <section id="features" className="px-[6%] py-32 max-w-[1400px] mx-auto relative z-10">
                 <div className="text-center mb-20">
                     <h2 className="text-3xl md:text-5xl font-bold mb-6">Powerful Features</h2>
-                    <p className="text-white/60 max-w-[600px] mx-auto">Everything you need to streamline your placement journey and achieve your career goals.</p>
+                    <p className={`max-w-[600px] mx-auto ${isDark ? 'text-white/60' : 'text-[#5b4a7a]'}`}>Everything you need to streamline your placement journey and achieve your career goals.</p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -164,7 +166,7 @@ const LandingPage: React.FC = () => {
                 <div className="max-w-[1000px] mx-auto text-center px-4">
                     <h2 className="text-4xl font-bold mb-12">Trusted by Students & Companies</h2>
                     {/* Placeholder for logos or just text */}
-                    <p className="text-white/40">Over 50+ Top Recruiters Hiring</p>
+                    <p className={`${isDark ? 'text-white/40' : 'text-[#6b5b8a]'}`}>Over 50+ Top Recruiters Hiring</p>
                 </div>
             </section>
 
@@ -183,7 +185,7 @@ const LandingPage: React.FC = () => {
                         </p>
                         <div className="space-y-4">
                             {['Data-Driven Insights', 'Exclusive Partner Network', 'Mentorship-First Approach'].map((item, i) => (
-                                <div key={i} className="flex items-center gap-4 text-white/90 font-medium p-4 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition-colors">
+                                <div key={i} className={`flex items-center gap-4 font-medium p-4 rounded-xl border transition-colors ${isDark ? 'text-white/90 bg-white/5 border-white/5 hover:bg-white/10' : 'text-[#2d1b4e] bg-white/50 border-purple-200/30 hover:bg-white/80'}`}>
                                     <div className="p-2 bg-green-500/20 rounded-lg text-green-400">
                                         <CheckCircle size={18} />
                                     </div>
@@ -209,6 +211,7 @@ const LandingPage: React.FC = () => {
 import { Briefcase } from 'lucide-react';
 
 const StatCard = ({ label, value, suffix, icon, delay }: any) => {
+    const { isDark } = useTheme();
     // Simple count up effect
     const [count, setCount] = useState(0);
 
@@ -237,7 +240,7 @@ const StatCard = ({ label, value, suffix, icon, delay }: any) => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay }}
-            className="p-8 rounded-[24px] bg-white/5 backdrop-blur-[20px] border border-white/10 hover:border-white/20 hover:bg-white/10 transition-all group"
+            className={`p-8 rounded-[24px] backdrop-blur-[20px] border transition-all group ${isDark ? 'bg-white/5 border-white/10 hover:border-white/20 hover:bg-white/10' : 'bg-white/70 border-purple-200/40 hover:border-purple-300/50 hover:bg-white/90'}`}
         >
             <div className="flex justify-between items-start mb-4">
                 <div className="p-3 bg-white/5 rounded-2xl text-white/80 group-hover:scale-110 transition-transform">
@@ -246,20 +249,22 @@ const StatCard = ({ label, value, suffix, icon, delay }: any) => {
                 {/* Decoration */}
                 <div className="h-12 w-12 bg-gradient-to-br from-white/5 to-transparent rounded-full blur-xl" />
             </div>
-            <div className="text-4xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">
+            <div className={`text-4xl font-bold mb-2 bg-clip-text text-transparent ${isDark ? 'bg-gradient-to-r from-white to-white/70' : 'bg-gradient-to-r from-[#2d1b4e] to-[#6b5b8a]'}`}>
                 {count}{suffix}
             </div>
-            <div className="text-sm text-white/50 font-medium uppercase tracking-wider">{label}</div>
+            <div className={`text-sm font-medium uppercase tracking-wider ${isDark ? 'text-white/50' : 'text-[#6b5b8a]'}`}>{label}</div>
         </motion.div>
     );
 };
 
-const FeatureCard = ({ title, desc, icon, className = "" }: any) => (
+const FeatureCard = ({ title, desc, icon, className = "" }: any) => {
+    const { isDark } = useTheme();
+    return (
     <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         whileInView={{ opacity: 1, scale: 1 }}
         viewport={{ once: true }}
-        className={`p-8 rounded-[32px] bg-[#12121a] border border-white/5 hover:border-purple-500/30 transition-all hover:bg-[#1a1a24] group relative overflow-hidden ${className}`}
+        className={`p-8 rounded-[32px] border transition-all group relative overflow-hidden ${isDark ? 'bg-[#12121a] border-white/5 hover:border-purple-500/30 hover:bg-[#1a1a24]' : 'bg-white/70 border-purple-200/30 hover:border-purple-400/50 hover:bg-white/90'} ${className}`}
     >
         <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-bl-[100px] -mr-8 -mt-8 transition-all group-hover:bg-purple-500/20" />
 
@@ -267,9 +272,10 @@ const FeatureCard = ({ title, desc, icon, className = "" }: any) => (
             {icon}
         </div>
 
-        <h3 className="text-xl font-bold mb-3 text-white group-hover:text-purple-300 transition-colors">{title}</h3>
-        <p className="text-white/50 leading-relaxed text-sm">{desc}</p>
+        <h3 className={`text-xl font-bold mb-3 group-hover:text-purple-300 transition-colors ${isDark ? 'text-white' : 'text-[#2d1b4e]'}`}>{title}</h3>
+        <p className={`leading-relaxed text-sm ${isDark ? 'text-white/50' : 'text-[#5b4a7a]'}`}>{desc}</p>
     </motion.div>
-);
+    );
+};
 
 export default LandingPage;

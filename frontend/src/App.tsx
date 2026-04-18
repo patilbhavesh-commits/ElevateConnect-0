@@ -21,6 +21,11 @@ import AlumniDashboard from './pages/AlumniDashboard';
 import HrDashboard from './pages/HrDashboard';
 import ChatPage from './pages/ChatPage';
 import InterviewQuestions from './pages/InterviewQuestions';
+import ImprovementPage from './pages/ImprovementPage';
+import NotFound from './pages/NotFound';
+import { ThemeProvider } from './context/ThemeContext';
+import ThemeToggle from './components/common/ThemeToggle';
+import ErrorBoundary from './components/common/ErrorBoundary';
 
 const ScrollToHash = () => {
     const { hash, pathname } = useLocation();
@@ -44,6 +49,8 @@ const ScrollToHash = () => {
 
 function App() {
     return (
+        <ErrorBoundary>
+        <ThemeProvider>
         <UserProvider>
             <Router>
                 <div className="min-h-screen bg-[#0a0a0f] selection:bg-purple-500/30">
@@ -92,15 +99,20 @@ function App() {
                                 <RejectionAnalysis />
                             </ProtectedRoute>
                         } />
+                        <Route path="/improvements" element={
+                            <ProtectedRoute role="STUDENT">
+                                <ImprovementPage />
+                            </ProtectedRoute>
+                        } />
                         <Route path="/analytics" element={
-                            <ProtectedRoute>
+                            <ProtectedRoute roles={['TPO', 'ADMIN']}>
                                 <Analytics />
                             </ProtectedRoute>
                         } />
 
-                        {/* Admin Routes - Accessible to ADMIN and TPO */}
+                        {/* Admin Routes - Accessible to ADMIN, TPO, and HR */}
                         <Route path="/admin/drives" element={
-                            <ProtectedRoute>
+                            <ProtectedRoute roles={['TPO', 'ADMIN', 'HR']}>
                                 <DriveManagement />
                             </ProtectedRoute>
                         } />
@@ -164,10 +176,16 @@ function App() {
                                 <InterviewQuestions />
                             </ProtectedRoute>
                         } />
+
+                        {/* 404 Catch-all */}
+                        <Route path="*" element={<NotFound />} />
                     </Routes>
+                    <ThemeToggle />
                 </div>
             </Router>
-        </UserProvider >
+        </UserProvider>
+        </ThemeProvider>
+        </ErrorBoundary>
     );
 }
 

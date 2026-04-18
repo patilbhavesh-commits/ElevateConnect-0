@@ -20,8 +20,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
-@CrossOrigin(origins = "*", maxAge = 3600)
+
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -43,6 +44,9 @@ public class AuthController {
     @Autowired
     ApplicationRepository applicationRepository;
 
+    @org.springframework.beans.factory.annotation.Value("${admin.email:econnectelevate@gmail.com}")
+    private String adminEmail;
+
     @GetMapping("/stats")
     public ResponseEntity<Map<String, Long>> getPublicStats() {
         Map<String, Long> stats = new HashMap<>();
@@ -52,7 +56,7 @@ public class AuthController {
     }
 
     @PostMapping("/signin")
-    public ResponseEntity<?> authenticateUser(@RequestBody LoginRequest loginRequest) {
+    public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(loginRequest.getEmail(), loginRequest.getPassword()));
@@ -60,14 +64,13 @@ public class AuthController {
             SecurityContextHolder.getContext().setAuthentication(authentication);
             String jwt = jwtUtils.generateJwtToken(authentication);
 
-            UserDetails userDetails = (UserDetails) authentication.getPrincipal(); // This is the Spring Security User
-            // We need the actual User entity to get extra fields like branch, cgpa
+            UserDetails userDetails = (UserDetails) authentication.getPrincipal();
             User user = userRepository.findByEmail(userDetails.getUsername()).orElseThrow();
 
-            // RESTRICT TPO/ADMIN LOGIN TO SPECIFIC EMAIL
+            // RESTRICT TPO/ADMIN LOGIN TO CONFIGURED EMAIL
             if ((user.getRole() == com.elevateconnect.model.Role.ADMIN
                     || user.getRole() == com.elevateconnect.model.Role.TPO)
-                    && !user.getEmail().equals("econnectelevate@gmail.com")) {
+                    && !user.getEmail().equals(adminEmail)) {
                 return ResponseEntity.status(403).body(new MessageResponse(
                         "Error: Link Access Denied. You are not authorized to login as Administrator."));
             }
@@ -86,23 +89,14 @@ public class AuthController {
                     user.getAttendance(),
                     user.getTenthMarks(),
                     user.getTwelfthMarks()));
-        } catch (org.springframework.security.authentication.BadCredentialsException e) {
-            // Distinguish between empty DB (User not found) and wrong password?
-            // Spring Security's DaoAuthenticationProvider throws BadCredentialsException
-            // for both by default to prevent enumeration.
-            // But we can check if user exists to provide "User not found" hint if desired
-            // (less secure but requested by user)
-            if (!userRepository.existsByEmail(loginRequest.getEmail())) {
-                return ResponseEntity.status(401).body(new MessageResponse("Error: User not found! Please register."));
-            }
-            return ResponseEntity.status(401).body(new MessageResponse("Error: Invalid password!"));
         } catch (org.springframework.security.core.AuthenticationException e) {
-            return ResponseEntity.status(401).body(new MessageResponse("Error: " + e.getMessage()));
+            // Generic error message — prevents user enumeration attacks
+            return ResponseEntity.status(401).body(new MessageResponse("Error: Invalid email or password."));
         }
     }
 
     @PutMapping("/profile")
-    public ResponseEntity<?> updateProfile(@RequestBody SignupRequest updateRequest) {
+    public ResponseEntity<?> updateProfile(@Valid @RequestBody SignupRequest updateRequest) {
         // In a real app, get user from SecurityContext
         UserDetails userDetails = (UserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         User user = userRepository.findByEmail(userDetails.getUsername())
@@ -148,7 +142,7 @@ public class AuthController {
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<?> registerUser(@RequestBody SignupRequest signUpRequest) {
+    public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest signUpRequest) {
         if (userRepository.existsByEmail(signUpRequest.getEmail())) {
             return ResponseEntity
                     .badRequest()

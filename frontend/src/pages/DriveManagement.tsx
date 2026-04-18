@@ -12,7 +12,9 @@ const DriveManagement: React.FC = () => {
     const [driveToDelete, setDriveToDelete] = useState<number | null>(null);
     const [newDrive, setNewDrive] = useState({
         companyName: '', role: '', package: '', location: '',
-        date: '', deadline: '', description: '', eligibility: '', type: 'Full-time'
+        date: '', deadline: '', description: '', eligibility: '', type: 'Full-time',
+        minCgpa: '', allowedBranches: '', maxBacklogs: '', minAttendance: '',
+        minTenthMarks: '', minTwelfthMarks: ''
     });
     const [isEditing, setIsEditing] = useState(false);
     const [editDriveId, setEditDriveId] = useState<number | null>(null);
@@ -66,7 +68,13 @@ const DriveManagement: React.FC = () => {
             deadline: drive.deadline ? drive.deadline.split('T')[0] : '',
             description: drive.description || '',
             eligibility: drive.eligibility || '',
-            type: drive.type || 'Full-time'
+            type: drive.type || 'Full-time',
+            minCgpa: drive.minCgpa?.toString() || '',
+            allowedBranches: drive.allowedBranches || '',
+            maxBacklogs: drive.maxBacklogs?.toString() || '',
+            minAttendance: drive.minAttendance?.toString() || '',
+            minTenthMarks: drive.minTenthMarks?.toString() || '',
+            minTwelfthMarks: drive.minTwelfthMarks?.toString() || ''
         });
         setEditDriveId(drive.id);
         setIsEditing(true);
@@ -88,7 +96,9 @@ const DriveManagement: React.FC = () => {
             setEditDriveId(null);
             setNewDrive({
                 companyName: '', role: '', package: '', location: '',
-                date: '', deadline: '', description: '', eligibility: '', type: 'Full-time'
+                date: '', deadline: '', description: '', eligibility: '', type: 'Full-time',
+                minCgpa: '', allowedBranches: '', maxBacklogs: '', minAttendance: '',
+                minTenthMarks: '', minTwelfthMarks: ''
             });
             fetchDrives();
         } catch (err) {
@@ -126,7 +136,9 @@ const DriveManagement: React.FC = () => {
                                 setEditDriveId(null);
                                 setNewDrive({
                                     companyName: '', role: '', package: '', location: '',
-                                    date: '', deadline: '', description: '', eligibility: '', type: 'Full-time'
+                                    date: '', deadline: '', description: '', eligibility: '', type: 'Full-time',
+                                    minCgpa: '', allowedBranches: '', maxBacklogs: '', minAttendance: '',
+                                    minTenthMarks: '', minTwelfthMarks: ''
                                 });
                                 setShowCreateDrive(true);
                             }}
@@ -383,6 +395,75 @@ const DriveManagement: React.FC = () => {
                                                 <option value="Contract" className="bg-[#12121a] text-white">Contract</option>
                                             </select>
                                             <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-white/40 text-xs">▼</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Structured Eligibility Criteria */}
+                                <div className="pt-4 border-t border-white/5">
+                                    <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8b5cf6] ml-1 mb-4">Automated Eligibility Filters (Optional)</h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <div className="space-y-2">
+                                            <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-1">Min CGPA</label>
+                                            <input
+                                                type="number" step="0.1" min="0" max="10"
+                                                placeholder="e.g. 7.0"
+                                                value={newDrive.minCgpa}
+                                                onChange={(e) => setNewDrive({ ...newDrive, minCgpa: e.target.value })}
+                                                className="w-full py-3 px-4 bg-white/5 border border-white/10 rounded-xl outline-none focus:border-[#8b5cf6] focus:bg-white/10 transition-all text-sm font-medium"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-1">Max Backlogs</label>
+                                            <input
+                                                type="number" min="0"
+                                                placeholder="e.g. 0"
+                                                value={newDrive.maxBacklogs}
+                                                onChange={(e) => setNewDrive({ ...newDrive, maxBacklogs: e.target.value })}
+                                                className="w-full py-3 px-4 bg-white/5 border border-white/10 rounded-xl outline-none focus:border-[#8b5cf6] focus:bg-white/10 transition-all text-sm font-medium"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-1">Min Attendance %</label>
+                                            <input
+                                                type="number" step="0.1" min="0" max="100"
+                                                placeholder="e.g. 75"
+                                                value={newDrive.minAttendance}
+                                                onChange={(e) => setNewDrive({ ...newDrive, minAttendance: e.target.value })}
+                                                className="w-full py-3 px-4 bg-white/5 border border-white/10 rounded-xl outline-none focus:border-[#8b5cf6] focus:bg-white/10 transition-all text-sm font-medium"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                                        <div className="space-y-2">
+                                            <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-1">Allowed Branches</label>
+                                            <input
+                                                type="text"
+                                                placeholder="CS,IT,ENTC or ALL"
+                                                value={newDrive.allowedBranches}
+                                                onChange={(e) => setNewDrive({ ...newDrive, allowedBranches: e.target.value })}
+                                                className="w-full py-3 px-4 bg-white/5 border border-white/10 rounded-xl outline-none focus:border-[#8b5cf6] focus:bg-white/10 transition-all text-sm font-medium"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-1">Min 10th Marks %</label>
+                                            <input
+                                                type="number" step="0.1" min="0" max="100"
+                                                placeholder="e.g. 60"
+                                                value={newDrive.minTenthMarks}
+                                                onChange={(e) => setNewDrive({ ...newDrive, minTenthMarks: e.target.value })}
+                                                className="w-full py-3 px-4 bg-white/5 border border-white/10 rounded-xl outline-none focus:border-[#8b5cf6] focus:bg-white/10 transition-all text-sm font-medium"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-1">Min 12th Marks %</label>
+                                            <input
+                                                type="number" step="0.1" min="0" max="100"
+                                                placeholder="e.g. 60"
+                                                value={newDrive.minTwelfthMarks}
+                                                onChange={(e) => setNewDrive({ ...newDrive, minTwelfthMarks: e.target.value })}
+                                                className="w-full py-3 px-4 bg-white/5 border border-white/10 rounded-xl outline-none focus:border-[#8b5cf6] focus:bg-white/10 transition-all text-sm font-medium"
+                                            />
                                         </div>
                                     </div>
                                 </div>

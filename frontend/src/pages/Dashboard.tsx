@@ -5,9 +5,11 @@ import { useNavigate } from 'react-router-dom';
 import Sidebar from '../components/layout/Sidebar';
 import { getUserApplications, getActiveDrives } from '../services/driveService';
 import { Bell, Briefcase, CheckCircle, Clock, FileText, Search, Star, TrendingUp, XCircle } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
 const Dashboard: React.FC = () => {
     const { user } = useUser();
+    const { isDark } = useTheme();
     const navigate = useNavigate();
     const [upcomingDrives, setUpcomingDrives] = useState<any[]>([]);
     const [stats, setStats] = useState({ applied: 0, interviews: 0, offers: 0, rejected: 0 });
@@ -104,17 +106,17 @@ const Dashboard: React.FC = () => {
     ];
 
     return (
-        <div className="flex min-h-screen bg-[#0a0a0f] text-white overflow-hidden">
+        <div className={`flex min-h-screen overflow-hidden ${isDark ? 'bg-[#0a0a0f] text-white' : 'bg-gradient-to-br from-[#ede7f6] via-[#f3e5f5] to-[#fff3e0] text-[#2d1b4e]'}`}>
             <Sidebar />
 
             <main className="flex-1 ml-20 flex flex-col h-screen overflow-y-auto custom-scrollbar">
                 {/* Header */}
-                <header className="h-20 bg-[#0a0a0f]/80 backdrop-blur-xl border-b border-white/5 flex items-center justify-between px-8 sticky top-0 z-50">
+                <header className={`h-20 backdrop-blur-xl border-b flex items-center justify-between px-8 sticky top-0 z-50 ${isDark ? 'bg-[#0a0a0f]/80 border-white/5' : 'bg-white/70 border-purple-200/30'}`}>
                     <div className="flex flex-col">
-                        <h1 className="text-xl font-bold bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent">
+                        <h1 className={`text-xl font-bold bg-clip-text text-transparent ${isDark ? 'bg-gradient-to-r from-white to-white/60' : 'bg-gradient-to-r from-[#2d1b4e] to-[#6b5b8a]'}`}>
                             Dashboard
                         </h1>
-                        <p className="text-xs text-white/40">Welcome back, {user?.name?.split(' ')[0] || 'Student'}</p>
+                        <p className={`text-xs ${isDark ? 'text-white/40' : 'text-[#6b5b8a]'}`}>Welcome back, {user?.name?.split(' ')[0] || 'Student'}</p>
                     </div>
 
                     <div className="flex items-center gap-4 relative">
@@ -122,14 +124,14 @@ const Dashboard: React.FC = () => {
                             <input
                                 type="text"
                                 placeholder="Search..."
-                                className="bg-white/5 border border-white/10 rounded-xl px-4 py-2 pl-10 text-sm focus:bg-white/10 focus:border-purple-500/50 outline-none transition-all w-64"
+                                className={`border rounded-xl px-4 py-2 pl-10 text-sm outline-none transition-all w-64 ${isDark ? 'bg-white/5 border-white/10 focus:bg-white/10 focus:border-purple-500/50' : 'bg-white/60 border-purple-200/40 focus:bg-white focus:border-purple-400 text-[#2d1b4e]'}`}
                             />
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 group-focus-within:text-purple-400 transition-colors" size={16} />
                         </div>
 
                         {/* Notification Bell */}
                         <button
-                            className="w-10 h-10 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center hover:bg-white/10 transition-all relative"
+                            className={`w-10 h-10 border rounded-xl flex items-center justify-center transition-all relative ${isDark ? 'bg-white/5 border-white/10 hover:bg-white/10' : 'bg-white/60 border-purple-200/40 hover:bg-white'}`}
                             onClick={() => setShowNotifications(!showNotifications)}
                         >
                             <Bell size={18} className="text-white/60" />
@@ -140,8 +142,8 @@ const Dashboard: React.FC = () => {
 
                         {/* Notification Dropdown */}
                         {showNotifications && (
-                            <div className="absolute top-16 right-20 w-80 bg-[#1a1a24] border border-white/10 rounded-2xl shadow-xl z-[100] overflow-hidden">
-                                <div className="p-4 border-b border-white/10 flex justify-between items-center">
+                            <div className={`absolute top-16 right-20 w-80 border rounded-2xl shadow-xl z-[100] overflow-hidden ${isDark ? 'bg-[#1a1a24] border-white/10' : 'bg-white border-purple-200/40 shadow-purple-200/20'}`}>
+                                <div className={`p-4 border-b flex justify-between items-center ${isDark ? 'border-white/10' : 'border-purple-100'}`}>
                                     <h3 className="font-bold text-sm">Notifications</h3>
                                     <button
                                         onClick={handleMarkAllRead}
@@ -189,18 +191,18 @@ const Dashboard: React.FC = () => {
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="relative overflow-hidden rounded-[40px] p-10 bg-gradient-to-br from-[#1a1a2e] to-[#0a0a0f] border border-white/10 shadow-2xl"
+                        className={`relative overflow-hidden rounded-[40px] p-10 border shadow-2xl ${isDark ? 'bg-gradient-to-br from-[#1a1a2e] to-[#0a0a0f] border-white/10' : 'bg-gradient-to-br from-[#e8d5f5] via-[#f0d0e8] to-[#fde8d0] border-purple-200/30'}`}
                     >
                         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2"></div>
                         <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-600/5 rounded-full blur-[80px] translate-y-1/2 -translate-x-1/2"></div>
 
                         <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-8">
                             <div className="flex-1 text-center md:text-left">
-                                <h2 className="text-4xl font-black text-white mb-4 tracking-tighter">
+                                <h2 className={`text-4xl font-black mb-4 tracking-tighter ${isDark ? 'text-white' : 'text-[#2d1b4e]'}`}>
                                     Ready for your <span className="bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">next big step?</span> 🚀
                                 </h2>
-                                <p className="text-white/40 text-lg max-w-xl font-medium leading-relaxed">
-                                    You have applied to <span className="text-white font-bold">{stats.applied}</span> companies.
+                                <p className={`text-lg max-w-xl font-medium leading-relaxed ${isDark ? 'text-white/40' : 'text-[#5b4a7a]'}`}>
+                                    You have applied to <span className={`font-bold ${isDark ? 'text-white' : 'text-[#2d1b4e]'}`}>{stats.applied}</span> companies.
                                     Keep your profile updated for better placement opportunities.
                                 </p>
                             </div>
@@ -221,7 +223,7 @@ const Dashboard: React.FC = () => {
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: idx * 0.1 }}
-                                className={`bg-[#12121a] backdrop-blur-xl border border-white/5 p-6 rounded-[32px] hover:border-white/20 transition-all group shadow-2xl hover:shadow-2xl ${stat.shadow}`}
+                                className={`backdrop-blur-xl border p-6 rounded-[32px] transition-all group shadow-2xl hover:shadow-2xl ${isDark ? 'bg-[#12121a] border-white/5 hover:border-white/20' : 'bg-white/75 border-purple-200/30 hover:border-purple-300/50'} ${stat.shadow}`}
                             >
                                 <div className="flex justify-between items-start mb-6">
                                     <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${stat.bg} group-hover:scale-110 transition-transform shadow-lg`}>
@@ -232,8 +234,8 @@ const Dashboard: React.FC = () => {
                                         <span className="text-[10px] font-bold text-green-400">+12%</span>
                                     </div>
                                 </div>
-                                <div className="text-4xl font-black text-white mb-2 tracking-tighter">{stat.value}</div>
-                                <div className="text-[10px] text-white/40 font-black uppercase tracking-[0.2em]">{stat.title}</div>
+                                <div className={`text-4xl font-black mb-2 tracking-tighter ${isDark ? 'text-white' : 'text-[#2d1b4e]'}`}>{stat.value}</div>
+                                <div className={`text-[10px] font-black uppercase tracking-[0.2em] ${isDark ? 'text-white/40' : 'text-[#6b5b8a]'}`}>{stat.title}</div>
                             </motion.div>
                         ))}
                     </div>
@@ -245,7 +247,7 @@ const Dashboard: React.FC = () => {
                         <div className="lg:col-span-8 space-y-6">
 
                             {/* Upcoming Drives */}
-                            <div className="bg-[#12121a] backdrop-blur-xl border border-white/5 rounded-[40px] p-8 min-h-[300px] shadow-2xl">
+                            <div className={`backdrop-blur-xl border rounded-[40px] p-8 min-h-[300px] shadow-2xl ${isDark ? 'bg-[#12121a] border-white/5' : 'bg-white/75 border-purple-200/30'}`}>
                                 <div className="flex justify-between items-center mb-8">
                                     <h3 className="text-xl font-black flex items-center gap-3 tracking-tighter">
                                         <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center">
@@ -253,7 +255,7 @@ const Dashboard: React.FC = () => {
                                         </div>
                                         Upcoming Drives
                                     </h3>
-                                    <button onClick={() => navigate('/placements')} className="px-4 py-2 bg-white/5 rounded-full text-[10px] font-black uppercase tracking-widest text-white/40 hover:text-white hover:bg-white/10 transition-all border border-white/5">
+                                    <button onClick={() => navigate('/placements')} className={`px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all border ${isDark ? 'bg-white/5 text-white/40 hover:text-white hover:bg-white/10 border-white/5' : 'bg-purple-50 text-[#6b5b8a] hover:text-[#4a1d96] hover:bg-purple-100 border-purple-200/40'}`}>
                                         View All
                                     </button>
                                 </div>
@@ -267,7 +269,7 @@ const Dashboard: React.FC = () => {
                                                 onClick={() => navigate('/placements')}
                                             >
                                                 <div className="flex items-center gap-5">
-                                                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#1a1a2e] to-[#0a0a0f] flex items-center justify-center font-black text-xl border border-white/10 group-hover:border-purple-500/50 transition-colors text-white shadow-lg">
+                                                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-xl border transition-colors shadow-lg ${isDark ? 'bg-gradient-to-br from-[#1a1a2e] to-[#0a0a0f] border-white/10 group-hover:border-purple-500/50 text-white' : 'bg-gradient-to-br from-purple-200 to-purple-300 border-purple-300/50 group-hover:border-purple-500/50 text-[#4a1d96]'}`}>
                                                         {drive.companyName?.[0] || 'C'}
                                                     </div>
                                                     <div>
@@ -297,7 +299,7 @@ const Dashboard: React.FC = () => {
                                 )}
                             </div>
 
-                            <div className="bg-[#12121a] backdrop-blur-xl border border-white/5 rounded-[40px] p-8 shadow-2xl">
+                            <div className={`backdrop-blur-xl border rounded-[40px] p-8 shadow-2xl ${isDark ? 'bg-[#12121a] border-white/5' : 'bg-white/75 border-purple-200/30'}`}>
                                 <h3 className="text-xl font-black mb-8 flex items-center gap-3 tracking-tighter">
                                     <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
                                         <Clock size={20} className="text-blue-400" />
@@ -330,7 +332,7 @@ const Dashboard: React.FC = () => {
                         {/* Right Column (4 cols) */}
                         <div className="lg:col-span-4 space-y-6">
 
-                            <div className="bg-[#12121a] backdrop-blur-xl border border-white/5 rounded-[40px] p-8 relative overflow-hidden shadow-2xl">
+                            <div className={`backdrop-blur-xl border rounded-[40px] p-8 relative overflow-hidden shadow-2xl ${isDark ? 'bg-[#12121a] border-white/5' : 'bg-white/75 border-purple-200/30'}`}>
                                 <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-[40px] -mr-16 -mt-16"></div>
                                 <h3 className="text-xl font-black mb-6 flex items-center gap-3 tracking-tighter relative z-10">
                                     <div className="w-10 h-10 rounded-xl bg-yellow-400/10 flex items-center justify-center">
@@ -364,7 +366,7 @@ const Dashboard: React.FC = () => {
                                 )}
                             </div>
 
-                            <div className="bg-[#12121a] backdrop-blur-xl border border-white/5 rounded-[40px] p-8 shadow-2xl">
+                            <div className={`backdrop-blur-xl border rounded-[40px] p-8 shadow-2xl ${isDark ? 'bg-[#12121a] border-white/5' : 'bg-white/75 border-purple-200/30'}`}>
                                 <h3 className="text-xl font-black mb-8 flex items-center gap-3 tracking-tighter">
                                     <div className="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center">
                                         <CheckCircle size={18} className="text-green-400" />
@@ -389,7 +391,7 @@ const Dashboard: React.FC = () => {
                             </div>
 
                             {/* Quick Actions */}
-                            <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-6">
+                            <div className={`backdrop-blur-xl border rounded-3xl p-6 ${isDark ? 'bg-white/5 border-white/10' : 'bg-white/75 border-purple-200/30'}`}>
                                 <h3 className="text-lg font-bold mb-4">Quick Actions</h3>
                                 <div className="grid grid-cols-2 gap-3">
                                     <button onClick={() => navigate('/placements')} className="p-3 bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 rounded-xl text-center transition-all">

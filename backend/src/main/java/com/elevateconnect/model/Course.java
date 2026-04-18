@@ -1,5 +1,6 @@
 package com.elevateconnect.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -33,6 +34,7 @@ public class Course {
 
     private Integer semester;
 
+    @JsonIgnore
     @ManyToMany(mappedBy = "assignedCourses")
     private Set<User> enrolledStudents = new HashSet<>();
 

@@ -6,11 +6,15 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
 @Service
 public class EmailService {
+
+    private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
 
     @Autowired
     private JavaMailSender javaMailSender;
@@ -20,7 +24,7 @@ public class EmailService {
 
     @Async
     public void sendDriveAlert(List<String> recipients, String companyName, String role) {
-        System.out.println(">>> EMAIL SERVICE: Attempting to send emails to " + recipients.size() + " recipients");
+        logger.info("Sending drive alert emails to {} recipients for {} - {}", recipients.size(), companyName, role);
 
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(senderEmail);
@@ -33,20 +37,20 @@ public class EmailService {
                 "Best Regards,\n" +
                 "ElevateConnect Placement Cell");
 
-        // Send to each recipient
-        // In production, BCC or batch sending is better, but this is simple for now
+        int successCount = 0;
+        int failCount = 0;
+
         for (String recipient : recipients) {
             try {
-                System.out.println(">>> EMAIL SERVICE: Sending to " + recipient);
                 message.setTo(recipient);
                 javaMailSender.send(message);
-                System.out.println(">>> EMAIL SERVICE: Successfully sent to " + recipient);
+                successCount++;
             } catch (Exception e) {
-                System.err.println(
-                        ">>> EMAIL SERVICE ERROR: Failed to send email to: " + recipient + " Error: " + e.getMessage());
-                e.printStackTrace();
+                failCount++;
+                logger.warn("Failed to send email to {}: {}", recipient, e.getMessage());
             }
         }
-        System.out.println(">>> EMAIL SERVICE: Finished sending all emails");
+
+        logger.info("Drive alert email batch complete: {} sent, {} failed", successCount, failCount);
     }
 }
