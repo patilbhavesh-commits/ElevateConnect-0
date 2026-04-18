@@ -16,7 +16,8 @@ const LandingPage: React.FC = () => {
     });
 
     useEffect(() => {
-        fetch('http://localhost:8081/api/auth/stats')
+        const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8089/api';
+        fetch(`${apiUrl}/auth/stats`)
             .then(res => res.json())
             .then(data => setStats(data))
             .catch(err => console.error('Error fetching stats:', err));

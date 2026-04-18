@@ -1,6 +1,7 @@
 package com.elevateconnect.config;
 
 import com.elevateconnect.service.UserDetailsServiceImpl;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -18,6 +19,9 @@ import org.springframework.web.cors.CorsConfiguration;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    @Value("${cors.allowed-origins:http://localhost:5173,http://localhost:5174}")
+    private String corsAllowedOrigins;
 
     final UserDetailsServiceImpl userDetailsService;
 
@@ -82,15 +86,11 @@ public class SecurityConfig {
                         .requestMatchers("/api/analytics/tpo-stats").hasAnyRole("TPO", "ADMIN")
                         .anyRequest().authenticated());
 
-        // CORS configuration - supports env variable for production
+        // CORS configuration - reads cors.allowed-origins from application-prod.properties
+        // which maps to CORS_ORIGINS env var on Render (supports comma-separated list)
         http.cors(cors -> cors.configurationSource(request -> {
             CorsConfiguration configuration = new CorsConfiguration();
-            String allowedOrigins = System.getenv("CORS_ORIGINS");
-            if (allowedOrigins != null && !allowedOrigins.isEmpty()) {
-                configuration.setAllowedOrigins(java.util.Arrays.asList(allowedOrigins.split(",")));
-            } else {
-                configuration.setAllowedOrigins(java.util.Arrays.asList("http://localhost:5173", "http://localhost:5174"));
-            }
+            configuration.setAllowedOrigins(java.util.Arrays.asList(corsAllowedOrigins.split(",")));
             configuration.setAllowedMethods(java.util.Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD"));
             configuration.setAllowedHeaders(java.util.Arrays.asList("*"));
             configuration.setAllowCredentials(true);

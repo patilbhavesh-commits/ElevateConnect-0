@@ -1,6 +1,7 @@
 // Generic fetch without auth header for login/signup
+const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8089/api';
+
 const publicFetch = async (endpoint: string, options: RequestInit = {}) => {
-    const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8089/api';
     const response = await fetch(`${BASE_URL}${endpoint}`, {
         ...options,
         headers: {

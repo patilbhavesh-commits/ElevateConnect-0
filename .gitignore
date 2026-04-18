@@ -2,6 +2,8 @@
 backend/target/
 backend/data/
 backend/.mvn/wrapper/maven-wrapper.jar
+backend/uploads/
+backend/.env
 *.class
 *.jar
 *.war
